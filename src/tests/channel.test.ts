@@ -45,4 +45,68 @@ describe('Channel & Box-Muller AWGN', () => {
     expect(ch.fm.actualSnrDb).toBeCloseTo(10, 0);
     expect(ch.am.actualSnrDb).toBeCloseTo(10, 0);
   });
+
+  it('models fixed receiver noise floor in weak-signal mode where attenuation reduces SNR', () => {
+    const gen = generateSignals(DEFAULT_SIMULATION_CONFIG.generator);
+    const am = modulateAM(gen, DEFAULT_SIMULATION_CONFIG.generator, DEFAULT_SIMULATION_CONFIG.am);
+    const fm = modulateFM(gen, DEFAULT_SIMULATION_CONFIG.generator, DEFAULT_SIMULATION_CONFIG.fm);
+
+    // Baseline at 0 dB path attenuation: SNR should match target 20 dB
+    const ch0 = simulateChannel(am.modulated, fm.modulated, DEFAULT_SIMULATION_CONFIG.generator.fsHz, {
+      presetId: 'custom',
+      noiseModel: 'weak-signal',
+      attenuationDb: 0,
+      awgnEnabled: true,
+      snrDb: 20,
+      seed: 42,
+    });
+
+    // -10 dB path attenuation: received SNR should drop by 10 dB to ~10 dB
+    const ch10 = simulateChannel(am.modulated, fm.modulated, DEFAULT_SIMULATION_CONFIG.generator.fsHz, {
+      presetId: 'custom',
+      noiseModel: 'weak-signal',
+      attenuationDb: -10,
+      awgnEnabled: true,
+      snrDb: 20,
+      seed: 42,
+    });
+
+    // -20 dB path attenuation: received SNR should drop by 20 dB to ~0 dB
+    const ch20 = simulateChannel(am.modulated, fm.modulated, DEFAULT_SIMULATION_CONFIG.generator.fsHz, {
+      presetId: 'custom',
+      noiseModel: 'weak-signal',
+      attenuationDb: -20,
+      awgnEnabled: true,
+      snrDb: 20,
+      seed: 42,
+    });
+
+    expect(ch0.am.actualSnrDb).toBeCloseTo(20, 0.5);
+    expect(ch10.am.actualSnrDb).toBeCloseTo(10, 0.5);
+    expect(ch20.am.actualSnrDb).toBeCloseTo(0, 0.5);
+
+    // FM path experiences the exact same path-loss SNR reduction
+    expect(ch0.fm.actualSnrDb).toBeCloseTo(20, 0.5);
+    expect(ch10.fm.actualSnrDb).toBeCloseTo(10, 0.5);
+    expect(ch20.fm.actualSnrDb).toBeCloseTo(0, 0.5);
+  });
+
+  it('guarantees equal-SNR comparison when noiseModel is equal-snr regardless of attenuation', () => {
+    const gen = generateSignals(DEFAULT_SIMULATION_CONFIG.generator);
+    const am = modulateAM(gen, DEFAULT_SIMULATION_CONFIG.generator, DEFAULT_SIMULATION_CONFIG.am);
+    const fm = modulateFM(gen, DEFAULT_SIMULATION_CONFIG.generator, DEFAULT_SIMULATION_CONFIG.fm);
+
+    const chAtt = simulateChannel(am.modulated, fm.modulated, DEFAULT_SIMULATION_CONFIG.generator.fsHz, {
+      presetId: 'custom',
+      noiseModel: 'equal-snr',
+      attenuationDb: -15,
+      awgnEnabled: true,
+      snrDb: 18,
+      seed: 42,
+    });
+
+    // Even with -15 dB attenuation, equal-snr mode adjusts noise so received SNR is 18 dB
+    expect(chAtt.am.actualSnrDb).toBeCloseTo(18, 0.5);
+    expect(chAtt.fm.actualSnrDb).toBeCloseTo(18, 0.5);
+  });
 });

@@ -254,9 +254,11 @@ export function demodulateFM(
     recoveredMessage[n] = (discriminatorVoltage[n] - dcMean) * invGain;
   }
 
-  // Keep safeAc referenced cleanly (threshold margin vs standard ~10 dB FM threshold)
+  // Theoretical FM threshold (Rice / Carson click onset benchmark is typically ~10 dB)
   void safeAc;
-  const thresholdMarginDb = Number.isFinite(inputSnrDb) ? inputSnrDb - 10.0 : 30.0;
+  const theoreticalThresholdDb = 10.0;
+  const thresholdMarginDb = Number.isFinite(inputSnrDb) ? inputSnrDb - theoreticalThresholdDb : 30.0;
+  const isAboveThreshold = Number.isFinite(inputSnrDb) ? inputSnrDb >= theoreticalThresholdDb : true;
 
   return {
     bandpassed,
@@ -265,5 +267,7 @@ export function demodulateFM(
     discriminatorVoltage,
     recoveredMessage,
     thresholdMarginDb,
+    theoreticalThresholdDb,
+    isAboveThreshold,
   };
 }

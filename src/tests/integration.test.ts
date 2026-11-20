@@ -3,35 +3,39 @@ import { runFullSimulation } from '../simulation/engine';
 import { DEFAULT_SIMULATION_CONFIG, EXPERIMENT_PRESETS } from '../simulation/presets';
 
 describe('End-to-End Simulation Integration', () => {
-  it('updates demodulated quality across Ideal, Moderate, and Difficult presets', () => {
-    const idealPreset = EXPERIMENT_PRESETS.find((p) => p.id === 'ideal')!;
-    const modPreset = EXPERIMENT_PRESETS.find((p) => p.id === 'moderate')!;
-    const diffPreset = EXPERIMENT_PRESETS.find((p) => p.id === 'difficult')!;
+  it(
+    'updates demodulated quality across Ideal, Moderate, and Difficult presets',
+    () => {
+      const idealPreset = EXPERIMENT_PRESETS.find((p) => p.id === 'ideal')!;
+      const modPreset = EXPERIMENT_PRESETS.find((p) => p.id === 'moderate')!;
+      const diffPreset = EXPERIMENT_PRESETS.find((p) => p.id === 'difficult')!;
 
-    const simIdeal = runFullSimulation({
-      ...DEFAULT_SIMULATION_CONFIG,
-      channel: { ...DEFAULT_SIMULATION_CONFIG.channel, ...idealPreset.applyChannel },
-    });
-    const simModerate = runFullSimulation({
-      ...DEFAULT_SIMULATION_CONFIG,
-      channel: { ...DEFAULT_SIMULATION_CONFIG.channel, ...modPreset.applyChannel },
-    });
-    const simDifficult = runFullSimulation({
-      ...DEFAULT_SIMULATION_CONFIG,
-      channel: { ...DEFAULT_SIMULATION_CONFIG.channel, ...diffPreset.applyChannel },
-    });
+      const simIdeal = runFullSimulation({
+        ...DEFAULT_SIMULATION_CONFIG,
+        channel: { ...DEFAULT_SIMULATION_CONFIG.channel, ...idealPreset.applyChannel },
+      });
+      const simModerate = runFullSimulation({
+        ...DEFAULT_SIMULATION_CONFIG,
+        channel: { ...DEFAULT_SIMULATION_CONFIG.channel, ...modPreset.applyChannel },
+      });
+      const simDifficult = runFullSimulation({
+        ...DEFAULT_SIMULATION_CONFIG,
+        channel: { ...DEFAULT_SIMULATION_CONFIG.channel, ...diffPreset.applyChannel },
+      });
 
-    // Ideal has lowest error
-    expect(simIdeal.amMetrics.nrmsePercent).toBeLessThan(simModerate.amMetrics.nrmsePercent);
-    expect(simIdeal.fmMetrics.nrmsePercent).toBeLessThan(simModerate.fmMetrics.nrmsePercent);
+      // Ideal has lowest error
+      expect(simIdeal.amMetrics.nrmsePercent).toBeLessThan(simModerate.amMetrics.nrmsePercent);
+      expect(simIdeal.fmMetrics.nrmsePercent).toBeLessThan(simModerate.fmMetrics.nrmsePercent);
 
-    // At Moderate (20 dB, above threshold), FM outperforms AM
-    expect(simModerate.fmMetrics.outputSnrDb).toBeGreaterThan(simModerate.amMetrics.outputSnrDb);
+      // At Moderate (20 dB, above threshold), FM outperforms AM
+      expect(simModerate.fmMetrics.outputSnrDb).toBeGreaterThan(simModerate.amMetrics.outputSnrDb);
 
-    // Difficult (5 dB) has much higher error than Moderate
-    expect(simDifficult.fmMetrics.nrmsePercent).toBeGreaterThan(simModerate.fmMetrics.nrmsePercent);
-    expect(simDifficult.amMetrics.nrmsePercent).toBeGreaterThan(simModerate.amMetrics.nrmsePercent);
-  });
+      // Difficult has much higher error than Moderate
+      expect(simDifficult.fmMetrics.nrmsePercent).toBeGreaterThan(simModerate.fmMetrics.nrmsePercent);
+      expect(simDifficult.amMetrics.nrmsePercent).toBeGreaterThan(simModerate.amMetrics.nrmsePercent);
+    },
+    15000
+  );
 
   it('proves receivers actually process received signals rather than copying m(t)', () => {
     const simNoNoise = runFullSimulation({

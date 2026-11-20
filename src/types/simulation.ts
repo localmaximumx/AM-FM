@@ -1,12 +1,18 @@
 export type ModuleId =
+  | 'simulation-lab'
+  | 'am-vs-fm'
+  | 'engineering-decision'
   | 'overview'
   | 'signal-generator'
   | 'am-modulation'
   | 'fm-modulation'
   | 'channel-noise'
   | 'receiver'
-  | 'signal-analysis'
-  | 'am-vs-fm';
+  | 'signal-analysis';
+
+export type SimulationLifecycleState = 'idle' | 'running' | 'paused';
+export type ChannelNoiseModel = 'equal-snr' | 'weak-signal';
+export type ActiveLabTechnology = 'am' | 'fm';
 
 export type WaveformType = 'sine' | 'square' | 'triangle' | 'sawtooth';
 export type AMMode = 'dsb-lc' | 'dsb-sc';
@@ -39,6 +45,7 @@ export interface FMParams {
 
 export interface ChannelParams {
   presetId: ChannelPresetId;
+  noiseModel?: ChannelNoiseModel; // 'equal-snr' | 'weak-signal' (default 'weak-signal')
   attenuationDb: number;   // A in dB (-40..0, default 0)
   awgnEnabled: boolean;    // true | false
   snrDb: number;           // Target input SNR in dB (0..40, default 20)
@@ -138,6 +145,7 @@ export interface ChannelSimulationOutput {
   linearGain: number;
   effectiveSnrDb: number;
   noiseBandwidthHz: number;
+  noiseModel: ChannelNoiseModel;
   am: ChannelPathOutput;
   fm: ChannelPathOutput;
   histogram: {
@@ -164,6 +172,8 @@ export interface FMDemodulationOutput {
   discriminatorVoltage: Float64Array;
   recoveredMessage: Float64Array;
   thresholdMarginDb: number;
+  theoreticalThresholdDb: number;
+  isAboveThreshold: boolean;
 }
 
 export interface RecoveryMetrics {
@@ -203,12 +213,16 @@ export interface TCOColumnAssumption {
   sites: number;
   equipmentKUsd: number;
   mastSiteKUsd: number;
+  installationKUsd: number;
+  receiverCostUsd: number;
   powerKw: number;
   hoursPerDay: number;
   electricityUsdPerKwh: number;
   maintenancePctPerYr: number;
   licenceKUsdPerYr: number;
   staffKUsdPerYr: number;
+  implementationComplexity: number; // 1 (simplest) to 5 (most complex)
+  maintenanceComplexity: number;    // 1 (simplest) to 5 (most complex)
 }
 
 export interface TCOAssumptions {
@@ -224,10 +238,42 @@ export interface TCOBreakdownRow {
   scenario: 'Rural' | 'Urban';
   technology: 'AM' | 'FM';
   capexKUsd: number;
+  installationKUsd: number;
+  opex5YrKUsd: number;
   energyKUsd: number;
   maintenanceKUsd: number;
   licenceKUsd: number;
   staffKUsd: number;
   total5YrKUsd: number;
   avgPerYrKUsd: number;
+  receiverCostUsd: number;
+  implementationComplexity: number;
+  maintenanceComplexity: number;
+}
+
+export interface DecisionWeightConfig {
+  coverageWeight: number;      // % (default 30)
+  tcoWeight: number;           // % (default 25)
+  audioQualityWeight: number;  // % (default 20)
+  implSimplicityWeight: number;// % (default 15)
+  maintSimplicityWeight: number;// % (default 10)
+}
+
+export interface DecisionScoreDetail {
+  coverageScore: number;       // 1-10
+  tcoScore: number;            // 1-10
+  audioQualityScore: number;   // 1-10
+  implSimplicityScore: number; // 1-10
+  maintSimplicityScore: number;// 1-10
+  totalWeightedScore: number;  // 0-10
+}
+
+export interface DecisionEvaluationResult {
+  weights: DecisionWeightConfig;
+  ruralAm: DecisionScoreDetail;
+  ruralFm: DecisionScoreDetail;
+  urbanAm: DecisionScoreDetail;
+  urbanFm: DecisionScoreDetail;
+  ruralWinner: 'AM' | 'FM';
+  urbanWinner: 'AM' | 'FM';
 }

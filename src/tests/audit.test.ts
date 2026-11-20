@@ -8,6 +8,7 @@ import { besselJ, modulateFM } from '../simulation/fm';
 import { computeRecoveryMetrics } from '../simulation/metrics';
 import { DEFAULT_SIMULATION_CONFIG } from '../simulation/presets';
 import { generateSignals } from '../simulation/signalGenerator';
+import { calculateAllTCO, DEFAULT_TCO_ASSUMPTIONS, evaluateDecisionMatrix } from '../simulation/tco';
 import { WindowType } from '../types/simulation';
 
 describe('Engineering Audit Verification Suite', () => {
@@ -209,5 +210,50 @@ describe('Engineering Audit Verification Suite', () => {
     // Above FM threshold, FM outperforms AM at 20 dB
     const p20 = sweep.find((p) => p.snrDb === 20)!;
     expect(p20.fmNrmse).toBeLessThan(p20.amNrmse);
+  });
+
+  it('demonstrates FM threshold collapse below 10 dB input SNR', () => {
+    const gen = generateSignals(baseGen);
+    const fm = modulateFM(gen, baseGen, DEFAULT_SIMULATION_CONFIG.fm);
+
+    // Well above threshold (20 dB)
+    const chHigh = simulateChannel(fm.modulated, fm.modulated, baseGen.fsHz, {
+      ...DEFAULT_SIMULATION_CONFIG.channel,
+      awgnEnabled: true,
+      snrDb: 20,
+    });
+    const rxHigh = demodulateFM(chHigh.fm.received, baseGen, DEFAULT_SIMULATION_CONFIG.fm, DEFAULT_SIMULATION_CONFIG.receiver, chHigh.linearGain, 20);
+
+    // Below threshold (5 dB)
+    const chLow = simulateChannel(fm.modulated, fm.modulated, baseGen.fsHz, {
+      ...DEFAULT_SIMULATION_CONFIG.channel,
+      awgnEnabled: true,
+      snrDb: 5,
+    });
+    const rxLow = demodulateFM(chLow.fm.received, baseGen, DEFAULT_SIMULATION_CONFIG.fm, DEFAULT_SIMULATION_CONFIG.receiver, chLow.linearGain, 5);
+
+    expect(rxHigh.isAboveThreshold).toBe(true);
+    expect(rxHigh.thresholdMarginDb).toBe(10); // 20 - 10
+    expect(rxLow.isAboveThreshold).toBe(false);
+    expect(rxLow.thresholdMarginDb).toBe(-5);  // 5 - 10
+
+    const mHigh = computeRecoveryMetrics(gen.message, rxHigh.recoveredMessage, 20, 'raw');
+    const mLow = computeRecoveryMetrics(gen.message, rxLow.recoveredMessage, 5, 'raw');
+
+    // NRMSE at 5 dB should be dramatically worse due to threshold click onset
+    expect(mLow.nrmsePercent).toBeGreaterThan(mHigh.nrmsePercent * 3);
+  });
+
+  it('evaluates weighted decision matrix and correctly determines Ethiopian scenario winners', () => {
+    const breakdown = calculateAllTCO(DEFAULT_TCO_ASSUMPTIONS);
+    const result = evaluateDecisionMatrix(breakdown);
+
+    // Rural Highlands: AM must win due to coverage, terrain diffraction, and single-site economics
+    expect(result.ruralWinner).toBe('AM');
+    expect(result.ruralAm.totalWeightedScore).toBeGreaterThan(result.ruralFm.totalWeightedScore);
+
+    // Urban Addis Ababa: FM must win due to audio quality, electrical noise immunity, and rooftop simplicity
+    expect(result.urbanWinner).toBe('FM');
+    expect(result.urbanFm.totalWeightedScore).toBeGreaterThan(result.urbanAm.totalWeightedScore);
   });
 });

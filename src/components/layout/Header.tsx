@@ -10,6 +10,7 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
     theme,
     toggleTheme,
     simulation,
+    simulationState,
     setResetModalOpen,
     setHelpModalOpen,
   } = useSimulation();
@@ -39,11 +40,33 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
+        {/* Real Simulation Lifecycle Activity Status */}
         <StatusBadge
-          tone={isValid ? 'success' : 'danger'}
-          label={isValid ? 'Simulation running' : 'Parameter error'}
+          tone={
+            simulationState === 'running'
+              ? 'success'
+              : simulationState === 'paused'
+              ? 'warning'
+              : 'neutral'
+          }
+          label={
+            simulationState === 'running'
+              ? 'Simulation Running'
+              : simulationState === 'paused'
+              ? 'Simulation Paused'
+              : 'Simulation Idle'
+          }
           className="hidden sm:inline-flex"
         />
+
+        {/* Separate Parameter Validity Warning */}
+        {!isValid && (
+          <StatusBadge
+            tone="danger"
+            label="Parameter Alert"
+            className="hidden sm:inline-flex"
+          />
+        )}
 
         <button
           type="button"

@@ -12,14 +12,9 @@ import {
 } from './components/layout/Modals';
 import { Sidebar } from './components/layout/Sidebar';
 import { SimulationProvider, useSimulation } from './hooks/useSimulation';
-import { AMModulation } from './pages/AMModulation';
+import { SimulationLab } from './pages/SimulationLab';
 import { AMvsFM } from './pages/AMvsFM';
-import { ChannelNoise } from './pages/ChannelNoise';
-import { FMModulation } from './pages/FMModulation';
-import { Overview } from './pages/Overview';
-import { Receiver } from './pages/Receiver';
-import { SignalAnalysis } from './pages/SignalAnalysis';
-import { SignalGenerator } from './pages/SignalGenerator';
+import { EngineeringDecision } from './pages/EngineeringDecision';
 
 function SimulatorShell() {
   const { activeModule } = useSimulation();
@@ -27,24 +22,14 @@ function SimulatorShell() {
 
   const renderPage = () => {
     switch (activeModule) {
-      case 'overview':
-        return <Overview />;
-      case 'signal-generator':
-        return <SignalGenerator />;
-      case 'am-modulation':
-        return <AMModulation />;
-      case 'fm-modulation':
-        return <FMModulation />;
-      case 'channel-noise':
-        return <ChannelNoise />;
-      case 'receiver':
-        return <Receiver />;
-      case 'signal-analysis':
-        return <SignalAnalysis />;
+      case 'simulation-lab':
+        return <SimulationLab />;
       case 'am-vs-fm':
         return <AMvsFM />;
+      case 'engineering-decision':
+        return <EngineeringDecision />;
       default:
-        return <Overview />;
+        return <SimulationLab />;
     }
   };
 

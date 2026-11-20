@@ -48,9 +48,16 @@ describe('FFT Spectral Analysis, Metrics & TCO', () => {
 
   it('computes 5-year TCO accurately from default illustrative assumptions', () => {
     const rows = calculateAllTCO(DEFAULT_TCO_ASSUMPTIONS);
-    expect(rows[0].total5YrKUsd).toBeCloseTo(478.4, 1);
-    expect(rows[1].total5YrKUsd).toBeCloseTo(764.2, 1);
-    expect(rows[2].total5YrKUsd).toBeCloseTo(169.9, 1);
-    expect(rows[3].total5YrKUsd).toBeCloseTo(93.8, 1);
+    // Includes equipment, mast, installation, energy, maintenance, licence, and staff
+    expect(rows[0].total5YrKUsd).toBeCloseTo(526.4, 1);
+    expect(rows[1].total5YrKUsd).toBeCloseTo(854.2, 1);
+    expect(rows[2].total5YrKUsd).toBeCloseTo(193.9, 1);
+    expect(rows[3].total5YrKUsd).toBeCloseTo(105.8, 1);
+
+    // Verifies Capex vs 5-Yr Opex separation
+    expect(rows[0].capexKUsd).toBe(340);
+    expect(rows[0].opex5YrKUsd).toBeCloseTo(186.36, 1);
+    expect(rows[0].installationKUsd).toBe(40);
+    expect(rows[0].receiverCostUsd).toBe(15);
   });
 });

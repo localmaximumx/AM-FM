@@ -19,6 +19,7 @@ export const DEFAULT_SIMULATION_CONFIG: SimulationConfig = {
   },
   channel: {
     presetId: 'moderate',
+    noiseModel: 'equal-snr',
     attenuationDb: 0,
     awgnEnabled: true,
     snrDb: 20,
@@ -57,6 +58,7 @@ export interface ExperimentPresetMeta {
   detailsBody: string[];
   applyChannel: {
     presetId: Exclude<ChannelPresetId, 'custom'>;
+    noiseModel?: 'equal-snr' | 'weak-signal';
     attenuationDb: number;
     awgnEnabled: boolean;
     snrDb: number;
@@ -84,6 +86,7 @@ export const EXPERIMENT_PRESETS: ExperimentPresetMeta[] = [
     ],
     applyChannel: {
       presetId: 'ideal',
+      noiseModel: 'equal-snr',
       attenuationDb: 0,
       awgnEnabled: false,
       snrDb: 40,
@@ -109,6 +112,7 @@ export const EXPERIMENT_PRESETS: ExperimentPresetMeta[] = [
     ],
     applyChannel: {
       presetId: 'moderate',
+      noiseModel: 'equal-snr',
       attenuationDb: 0,
       awgnEnabled: true,
       snrDb: 20,
@@ -120,23 +124,24 @@ export const EXPERIMENT_PRESETS: ExperimentPresetMeta[] = [
     badgeText: 'Stress test',
     badgeTone: 'danger',
     title: 'Weak signal',
-    shortTitle: 'Difficult',
-    description: 'High noise with signal attenuation — demonstrates FM threshold behavior.',
+    shortTitle: 'Weak signal',
+    description: 'Fixed noise floor with signal attenuation — demonstrates weak-signal path loss and FM threshold collapse.',
     channelSummary: 'Weak signal',
-    awgnLabel: 'On · SNR ≈ 5 dB',
-    attenuationLabel: '-20 dB',
+    awgnLabel: 'On · SNR ≈ 20 dB at 0 dB loss',
+    attenuationLabel: '-18 dB (path loss)',
     engineeringNote:
-      'Below the FM threshold the discriminator output degrades sharply (click noise); AM degrades gradually.',
+      'Fixed thermal noise floor: -18 dB path attenuation directly pulls received SNR down from 20 dB to ~2 dB, triggering FM threshold clicks.',
     detailsBody: [
-      'Applies -20 dB path attenuation (a = 0.10) alongside strong AWGN at 5 dB input SNR.',
-      'In the FM receiver, noise peaks within the IF passband can flip the analytic phasor around the origin, creating 2π phase slips (threshold clicks).',
-      'Demonstrates why narrowband/AM voice can remain intelligible in extreme fringe conditions even as wideband FM drops sharply below threshold.',
+      'Applies fixed receiver noise floor (referenced to 0 dB path loss at 20 dB SNR) with -18 dB path attenuation (a = 0.126).',
+      'The received signal is attenuated while the receiver thermal noise floor remains constant, demonstrating true path loss physics.',
+      'Received SNR drops to ~2 dB (well below the 10 dB FM threshold), illustrating FM threshold failure while AM remains intelligible.',
     ],
     applyChannel: {
       presetId: 'difficult',
-      attenuationDb: -20,
+      noiseModel: 'weak-signal',
+      attenuationDb: -18,
       awgnEnabled: true,
-      snrDb: 5,
+      snrDb: 20,
     },
   },
 ];

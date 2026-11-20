@@ -8,20 +8,47 @@ export function buildTimeSeriesWindow<T extends Record<string, Float64Array | un
   timeUnit: 'ms' | 'us' = 'ms',
   maxPoints = 900
 ): Array<{ t: number } & Record<keyof T, number>> {
+  return buildProgressiveTimeSeriesWindow(
+    timeSec,
+    seriesMap,
+    windowDurationSec,
+    1.0,
+    timeUnit,
+    maxPoints
+  );
+}
+
+/**
+ * Extracts a progressively revealed array of objects from real sample Float64Arrays for Recharts.
+ * Progress in [0, 1] reveals the actual computed samples along the time axis.
+ */
+export function buildProgressiveTimeSeriesWindow<T extends Record<string, Float64Array | undefined>>(
+  timeSec: Float64Array,
+  seriesMap: T,
+  windowDurationSec: number,
+  progress = 1.0,
+  timeUnit: 'ms' | 'us' = 'ms',
+  maxPoints = 900
+): Array<{ t: number } & Record<keyof T, number>> {
   const N = timeSec.length;
   if (N === 0) return [];
 
   const totalDuration = timeSec[N - 1];
   const effectiveWindow = Math.min(windowDurationSec, totalDuration);
   const dt = N > 1 ? timeSec[1] - timeSec[0] : 1e-6;
-  const endIdx = Math.min(N - 1, Math.max(1, Math.round(effectiveWindow / dt)));
-  const stride = Math.max(1, Math.ceil((endIdx + 1) / maxPoints));
+  const fullEndIdx = Math.min(N - 1, Math.max(1, Math.round(effectiveWindow / dt)));
+
+  // Progress determines how many samples in the window are displayed
+  const clampedProgress = Math.max(0.01, Math.min(1, progress));
+  const activeEndIdx = Math.max(2, Math.round(fullEndIdx * clampedProgress));
+
+  const stride = Math.max(1, Math.ceil((activeEndIdx + 1) / maxPoints));
   const mult = timeUnit === 'us' ? 1e6 : 1e3;
 
   const keys = Object.keys(seriesMap) as (keyof T)[];
   const rows: Array<{ t: number } & Record<keyof T, number>> = [];
 
-  for (let i = 0; i <= endIdx; i += stride) {
+  for (let i = 0; i <= activeEndIdx; i += stride) {
     const row: Record<string, number> = { t: Number((timeSec[i] * mult).toFixed(4)) };
     for (const k of keys) {
       const arr = seriesMap[k];

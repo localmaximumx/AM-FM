@@ -1,4 +1,5 @@
 import {
+  ChannelNoiseModel,
   ChannelParams,
   ChannelPathOutput,
   ChannelSimulationOutput,
@@ -11,6 +12,7 @@ function applyChannelToPath(
   linearGain: number,
   awgnEnabled: boolean,
   snrDb: number,
+  noiseModel: ChannelNoiseModel,
   unitGaussian: Float64Array
 ): ChannelPathOutput {
   const N = transmitted.length;
@@ -30,7 +32,21 @@ function applyChannelToPath(
 
   if (awgnEnabled) {
     const snrLinear = Math.pow(10, snrDb / 10);
-    noisePowerW = receivedSignalPowerW / Math.max(1e-12, snrLinear);
+
+    if (noiseModel === 'weak-signal') {
+      // Weak-signal experiment with fixed receiver thermal noise floor:
+      // Noise variance sigma_floor^2 is referenced to the nominal transmitted power at 0 dB path loss.
+      // As path attenuation reduces signal amplitude (alpha = 10^(A/20)),
+      // the received signal power drops (P_rx = alpha^2 * P_tx), while the noise floor remains constant.
+      // Consequently, path attenuation directly and independently degrades measured received SNR.
+      noisePowerW = transmittedPowerW / Math.max(1e-12, snrLinear);
+    } else {
+      // Equal-SNR comparison:
+      // Noise power is scaled relative to the received (attenuated) signal power so that
+      // AM and FM are evaluated under identical effective channel SNR conditions.
+      noisePowerW = receivedSignalPowerW / Math.max(1e-12, snrLinear);
+    }
+
     noiseStdV = Math.sqrt(noisePowerW);
 
     for (let i = 0; i < N; i++) {
@@ -71,12 +87,14 @@ export function simulateChannel(
   const N = amTransmitted.length;
   const linearGain = Math.pow(10, channelParams.attenuationDb / 20);
   const unitGaussian = generateStandardGaussian(N, channelParams.seed);
+  const noiseModel: ChannelNoiseModel = channelParams.noiseModel ?? 'equal-snr';
 
   const amPath = applyChannelToPath(
     amTransmitted,
     linearGain,
     channelParams.awgnEnabled,
     channelParams.snrDb,
+    noiseModel,
     unitGaussian
   );
 
@@ -85,6 +103,7 @@ export function simulateChannel(
     linearGain,
     channelParams.awgnEnabled,
     channelParams.snrDb,
+    noiseModel,
     unitGaussian
   );
 
@@ -94,8 +113,11 @@ export function simulateChannel(
 
   return {
     linearGain,
-    effectiveSnrDb: channelParams.awgnEnabled ? channelParams.snrDb : Infinity,
+    effectiveSnrDb: channelParams.awgnEnabled
+      ? (noiseModel === 'weak-signal' ? fmPath.actualSnrDb : channelParams.snrDb)
+      : Infinity,
     noiseBandwidthHz: fsHz / 2,
+    noiseModel,
     am: amPath,
     fm: fmPath,
     histogram,

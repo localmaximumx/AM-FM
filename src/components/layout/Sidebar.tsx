@@ -1,15 +1,11 @@
 import React from 'react';
 import {
   Activity,
-  LayoutGrid,
-  LineChart,
   PanelLeftClose,
   PanelLeftOpen,
-  Podcast,
   Radio,
   RadioTower,
   Scale,
-  Waves,
   X,
 } from 'lucide-react';
 import { useSimulation } from '../../hooks/useSimulation';
@@ -24,48 +20,23 @@ export interface NavItemDef {
 }
 
 export const NAV_ITEMS: NavItemDef[] = [
-  { id: 'overview', label: 'Overview', breadcrumb: 'AM/FM LAB / Overview', icon: LayoutGrid },
   {
-    id: 'signal-generator',
-    label: 'Signal Generator',
-    breadcrumb: 'AM/FM LAB / Signal Generation / Signal Generator',
+    id: 'simulation-lab',
+    label: 'Simulation Lab',
+    breadcrumb: 'AM/FM LAB / Simulation Lab',
     icon: Activity,
   },
   {
-    id: 'am-modulation',
-    label: 'AM Modulation',
-    breadcrumb: 'AM/FM LAB / Modulation / AM Modulation',
-    icon: Radio,
-  },
-  {
-    id: 'fm-modulation',
-    label: 'FM Modulation',
-    breadcrumb: 'AM/FM LAB / Modulation / FM Modulation',
-    icon: RadioTower,
-  },
-  {
-    id: 'channel-noise',
-    label: 'Channel & Noise',
-    breadcrumb: 'AM/FM LAB / Channel / Channel & Noise',
-    icon: Waves,
-  },
-  {
-    id: 'receiver',
-    label: 'Receiver',
-    breadcrumb: 'AM/FM LAB / Demodulation / Receiver',
-    icon: Podcast,
-  },
-  {
-    id: 'signal-analysis',
-    label: 'Signal Analysis',
-    breadcrumb: 'AM/FM LAB / Analysis / Signal Analysis',
-    icon: LineChart,
-  },
-  {
     id: 'am-vs-fm',
-    label: 'AM vs FM',
-    breadcrumb: 'AM/FM LAB / Comparison / AM vs FM',
+    label: 'AM vs FM Comparison',
+    breadcrumb: 'AM/FM LAB / AM vs FM Comparison',
     icon: Scale,
+  },
+  {
+    id: 'engineering-decision',
+    label: 'Engineering Decision',
+    breadcrumb: 'AM/FM LAB / Engineering Decision & Ethiopian Scenarios',
+    icon: RadioTower,
   },
 ];
 
@@ -83,6 +54,7 @@ export function Sidebar({
     setSidebarCollapsed,
     config,
     simulation,
+    simulationState,
   } = useSimulation();
 
   const isValid = simulation.generated.validation.valid;
@@ -100,7 +72,7 @@ export function Sidebar({
         <div className="flex items-center justify-between px-4 pt-5 pb-4">
           <button
             type="button"
-            onClick={() => handleSelect('overview')}
+            onClick={() => handleSelect('simulation-lab')}
             className="flex items-center gap-3 text-left min-w-0 cursor-pointer"
           >
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#3B82F6] text-white shadow-sm">
@@ -172,8 +144,20 @@ export function Sidebar({
             </div>
             <div className="mb-2">
               <StatusBadge
-                tone={isValid ? 'success' : 'danger'}
-                label={isValid ? 'Running' : 'Check params'}
+                tone={
+                  simulationState === 'running'
+                    ? 'success'
+                    : simulationState === 'paused'
+                    ? 'warning'
+                    : 'neutral'
+                }
+                label={
+                  simulationState === 'running'
+                    ? 'Running'
+                    : simulationState === 'paused'
+                    ? 'Paused'
+                    : 'Idle'
+                }
               />
             </div>
             <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">

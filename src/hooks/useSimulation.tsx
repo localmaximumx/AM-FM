@@ -1,18 +1,27 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { computeSnrSweepCurve, runFullSimulation, SNRSweepPoint } from '../simulation/engine';
 import { DEFAULT_SIMULATION_CONFIG, EXPERIMENT_PRESETS, ExperimentPresetMeta } from '../simulation/presets';
-import { calculateAllTCO, DEFAULT_TCO_ASSUMPTIONS } from '../simulation/tco';
 import {
+  calculateAllTCO,
+  DEFAULT_DECISION_WEIGHTS,
+  DEFAULT_TCO_ASSUMPTIONS,
+  evaluateDecisionMatrix,
+} from '../simulation/tco';
+import {
+  ActiveLabTechnology,
   AMParams,
   AnalysisParams,
   ChannelParams,
   ChannelPresetId,
+  DecisionEvaluationResult,
+  DecisionWeightConfig,
   FMParams,
   FullSimulationResult,
   ModuleId,
   ReceiverParams,
   SignalGeneratorParams,
   SimulationConfig,
+  SimulationLifecycleState,
   TCOAssumptions,
   TCOBreakdownRow,
 } from '../types/simulation';
@@ -27,6 +36,15 @@ interface SimulationContextValue {
   config: SimulationConfig;
   simulation: FullSimulationResult;
   snrSweep: SNRSweepPoint[];
+  // Lifecycle controls
+  simulationState: SimulationLifecycleState;
+  startSimulation: () => void;
+  pauseSimulation: () => void;
+  resetSimulation: () => void;
+  progress: number;
+  activeLabTech: ActiveLabTechnology;
+  setActiveLabTech: (tech: ActiveLabTechnology) => void;
+  // Parameter updaters
   updateGenerator: (patch: Partial<SignalGeneratorParams>) => void;
   updateAM: (patch: Partial<AMParams>) => void;
   updateFM: (patch: Partial<FMParams>) => void;
@@ -36,10 +54,16 @@ interface SimulationContextValue {
   loadPreset: (presetId: Exclude<ChannelPresetId, 'custom'>) => void;
   resetAll: () => void;
   resetSection: (section: keyof SimulationConfig) => void;
+  // TCO and Decision Matrix
   tcoAssumptions: TCOAssumptions;
   setTcoAssumptions: React.Dispatch<React.SetStateAction<TCOAssumptions>>;
   tcoBreakdown: TCOBreakdownRow[];
   resetTco: () => void;
+  decisionWeights: DecisionWeightConfig;
+  setDecisionWeights: React.Dispatch<React.SetStateAction<DecisionWeightConfig>>;
+  decisionEvaluation: DecisionEvaluationResult;
+  resetDecisionWeights: () => void;
+  // Modals
   resetModalOpen: boolean;
   setResetModalOpen: (open: boolean) => void;
   helpModalOpen: boolean;
@@ -51,11 +75,17 @@ interface SimulationContextValue {
 const SimulationContext = createContext<SimulationContextValue | null>(null);
 
 export function SimulationProvider({ children }: { children: React.ReactNode }) {
-  const [activeModule, setActiveModule] = useState<ModuleId>('overview');
+  const [activeModule, setActiveModule] = useState<ModuleId>('simulation-lab');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [config, setConfig] = useState<SimulationConfig>(DEFAULT_SIMULATION_CONFIG);
   const [tcoAssumptions, setTcoAssumptions] = useState<TCOAssumptions>(DEFAULT_TCO_ASSUMPTIONS);
+  const [decisionWeights, setDecisionWeights] = useState<DecisionWeightConfig>(DEFAULT_DECISION_WEIGHTS);
+
+  // Simulation Lifecycle State
+  const [simulationState, setSimulationState] = useState<SimulationLifecycleState>('running');
+  const [progress, setProgress] = useState<number>(0.2);
+  const [activeLabTech, setActiveLabTech] = useState<ActiveLabTechnology>('am');
 
   const [resetModalOpen, setResetModalOpen] = useState(false);
   const [helpModalOpen, setHelpModalOpen] = useState(false);
@@ -76,6 +106,41 @@ export function SimulationProvider({ children }: { children: React.ReactNode }) 
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  // Progressive waveform animation loop: updates display progress without re-running DSP math
+  useEffect(() => {
+    if (simulationState !== 'running') return;
+    let animId: number;
+    let lastTime = performance.now();
+    const sweepDurationMs = 2200; // 2.2 seconds for full oscilloscope trace
+
+    const loop = (now: number) => {
+      const delta = now - lastTime;
+      lastTime = now;
+      setProgress((prev) => {
+        const next = prev + delta / sweepDurationMs;
+        return next >= 1.0 ? 0.05 : next;
+      });
+      animId = requestAnimationFrame(loop);
+    };
+
+    animId = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(animId);
+  }, [simulationState]);
+
+  const startSimulation = useCallback(() => {
+    setSimulationState('running');
+    setProgress((prev) => (prev <= 0.02 || prev >= 0.98 ? 0.05 : prev));
+  }, []);
+
+  const pauseSimulation = useCallback(() => {
+    setSimulationState('paused');
+  }, []);
+
+  const resetSimulation = useCallback(() => {
+    setSimulationState('idle');
+    setProgress(0);
   }, []);
 
   const updateGenerator = useCallback((patch: Partial<SignalGeneratorParams>) => {
@@ -140,10 +205,14 @@ export function SimulationProvider({ children }: { children: React.ReactNode }) 
         ...found.applyChannel,
       },
     }));
+    // If idle, activate running state on preset load
+    setSimulationState('running');
   }, []);
 
   const resetAll = useCallback(() => {
     setConfig(DEFAULT_SIMULATION_CONFIG);
+    setSimulationState('idle');
+    setProgress(0);
   }, []);
 
   const resetSection = useCallback((section: keyof SimulationConfig) => {
@@ -157,6 +226,11 @@ export function SimulationProvider({ children }: { children: React.ReactNode }) 
     setTcoAssumptions(DEFAULT_TCO_ASSUMPTIONS);
   }, []);
 
+  const resetDecisionWeights = useCallback(() => {
+    setDecisionWeights(DEFAULT_DECISION_WEIGHTS);
+  }, []);
+
+  // Compute simulation once per configuration change
   const simulation = useMemo(() => runFullSimulation(config), [config]);
 
   const snrSweep = useMemo(
@@ -165,6 +239,11 @@ export function SimulationProvider({ children }: { children: React.ReactNode }) 
   );
 
   const tcoBreakdown = useMemo(() => calculateAllTCO(tcoAssumptions), [tcoAssumptions]);
+
+  const decisionEvaluation = useMemo(
+    () => evaluateDecisionMatrix(tcoBreakdown, decisionWeights),
+    [tcoBreakdown, decisionWeights]
+  );
 
   const value: SimulationContextValue = {
     activeModule,
@@ -176,6 +255,13 @@ export function SimulationProvider({ children }: { children: React.ReactNode }) 
     config,
     simulation,
     snrSweep,
+    simulationState,
+    startSimulation,
+    pauseSimulation,
+    resetSimulation,
+    progress,
+    activeLabTech,
+    setActiveLabTech,
     updateGenerator,
     updateAM,
     updateFM,
@@ -189,6 +275,10 @@ export function SimulationProvider({ children }: { children: React.ReactNode }) 
     setTcoAssumptions,
     tcoBreakdown,
     resetTco,
+    decisionWeights,
+    setDecisionWeights,
+    decisionEvaluation,
+    resetDecisionWeights,
     resetModalOpen,
     setResetModalOpen,
     helpModalOpen,
