@@ -19,44 +19,67 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
   const isValid = simulation.generated.validation.valid;
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-[#1B2436] bg-white/80 dark:bg-[#0B111E]/90 backdrop-blur-sm px-4 sm:px-6 py-3.5 sticky top-0 z-30">
-      <div className="flex items-center gap-3 min-w-0">
+    <header className="flex items-center justify-between gap-2 sm:gap-4 border-b border-slate-200 dark:border-[#1B2436] bg-white/85 dark:bg-[#0B111E]/90 backdrop-blur-sm px-3 sm:px-6 py-2.5 sm:py-3.5 sticky top-0 z-30">
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="lg:hidden rounded-lg border border-slate-200 dark:border-[#243044] p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#161F33]"
+          className="lg:hidden inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-[#243044] h-9 w-9 shrink-0 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#161F33] cursor-pointer"
           aria-label="Open navigation menu"
         >
           <Menu className="h-4 w-4" />
         </button>
         <div className="min-w-0">
-          <div className="text-[11px] font-mono text-slate-500 dark:text-slate-500 truncate">
+          <div className="hidden sm:block text-[11px] font-mono text-slate-500 dark:text-slate-500 truncate">
             {currentNav.breadcrumb}
           </div>
-          <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">
-            {currentNav.label}
-          </h1>
+          <div className="flex items-center gap-2 min-w-0">
+            <h1 className="text-base sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">
+              {currentNav.label}
+            </h1>
+            {/* Compact mobile-only simulation state indicator dot */}
+            <span
+              className={`sm:hidden inline-block h-2 w-2 rounded-full shrink-0 ${
+                !isValid
+                  ? 'bg-red-500'
+                  : simulationState === 'running'
+                    ? 'bg-emerald-500'
+                    : simulationState === 'paused'
+                      ? 'bg-amber-500'
+                      : 'bg-slate-400'
+              }`}
+              title={
+                !isValid
+                  ? 'Parameter Alert'
+                  : simulationState === 'running'
+                    ? 'Simulation Running'
+                    : simulationState === 'paused'
+                      ? 'Simulation Paused'
+                      : 'Simulation Idle'
+              }
+            />
+          </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         {/* Real Simulation Lifecycle Activity Status */}
         <StatusBadge
           tone={
             simulationState === 'running'
               ? 'success'
               : simulationState === 'paused'
-              ? 'warning'
-              : 'neutral'
+                ? 'warning'
+                : 'neutral'
           }
           label={
             simulationState === 'running'
               ? 'Simulation Running'
               : simulationState === 'paused'
-              ? 'Simulation Paused'
-              : 'Simulation Idle'
+                ? 'Simulation Paused'
+                : 'Simulation Idle'
           }
-          className="hidden sm:inline-flex"
+          className="hidden md:inline-flex"
         />
 
         {/* Separate Parameter Validity Warning */}
@@ -64,24 +87,24 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
           <StatusBadge
             tone="danger"
             label="Parameter Alert"
-            className="hidden sm:inline-flex"
+            className="hidden md:inline-flex"
           />
         )}
 
         <button
           type="button"
           onClick={toggleTheme}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#243044] bg-slate-100 dark:bg-[#131B2E] px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1C2740] transition-colors cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#243044] bg-slate-100 dark:bg-[#131B2E] h-9 w-9 sm:h-auto sm:w-auto sm:px-2.5 sm:py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1C2740] transition-colors cursor-pointer whitespace-nowrap"
           aria-label="Toggle color theme"
         >
-          {theme === 'dark' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
-          <span>{theme === 'dark' ? 'Dark' : 'Light'}</span>
+          {theme === 'dark' ? <Moon className="h-4 w-4 sm:h-3.5 sm:w-3.5" /> : <Sun className="h-4 w-4 sm:h-3.5 sm:w-3.5" />}
+          <span className="hidden sm:inline">{theme === 'dark' ? 'Dark' : 'Light'}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setHelpModalOpen(true)}
-          className="inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-[#243044] bg-slate-100 dark:bg-[#131B2E] p-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1C2740] transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-[#243044] bg-slate-100 dark:bg-[#131B2E] h-9 w-9 sm:h-auto sm:w-auto sm:p-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1C2740] transition-colors cursor-pointer"
           aria-label="Open laboratory guide"
         >
           <HelpCircle className="h-4 w-4" />
@@ -90,7 +113,7 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
         <button
           type="button"
           onClick={() => setResetModalOpen(true)}
-          className="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#243044] bg-slate-100 dark:bg-[#131B2E] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1C2740] transition-colors cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-[#243044] bg-slate-100 dark:bg-[#131B2E] h-9 sm:h-auto px-2.5 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1C2740] transition-colors cursor-pointer whitespace-nowrap"
         >
           Reset
         </button>

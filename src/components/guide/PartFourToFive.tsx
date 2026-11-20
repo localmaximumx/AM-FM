@@ -480,7 +480,7 @@ export function PartFourToFive() {
         </p>
 
         <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#1E293B] my-2">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full min-w-[480px] text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-100 dark:bg-[#0D1424] text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-[#1E293B]">
                 <th className="py-2 px-3 font-semibold">Modulation (Ch. 4)</th>

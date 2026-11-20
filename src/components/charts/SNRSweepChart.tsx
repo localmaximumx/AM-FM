@@ -48,9 +48,9 @@ export function SNRSweepChart({
       : null;
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-4 flex flex-col h-full">
+    <div className="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3.5 sm:p-4 flex flex-col h-full min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-2 mb-2.5">
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               {metricView === 'nrmse'
@@ -67,11 +67,11 @@ export function SNRSweepChart({
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#253248] bg-slate-100 dark:bg-[#0D1424] p-0.5 text-[11px]">
+        <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#253248] bg-slate-100 dark:bg-[#0D1424] p-0.5 text-[11px] shrink-0">
           <button
             type="button"
             onClick={() => setMetricView('nrmse')}
-            className={`rounded-md px-2 py-1 font-medium transition-colors cursor-pointer ${
+            className={`rounded-md px-2.5 py-1.5 sm:px-2 sm:py-1 font-medium transition-colors cursor-pointer ${
               metricView === 'nrmse'
                 ? 'bg-blue-600 text-white'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -82,7 +82,7 @@ export function SNRSweepChart({
           <button
             type="button"
             onClick={() => setMetricView('output-snr')}
-            className={`rounded-md px-2 py-1 font-medium transition-colors cursor-pointer ${
+            className={`rounded-md px-2.5 py-1.5 sm:px-2 sm:py-1 font-medium transition-colors cursor-pointer ${
               metricView === 'output-snr'
                 ? 'bg-blue-600 text-white'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -93,9 +93,9 @@ export function SNRSweepChart({
         </div>
       </div>
 
-      <div className="flex-1 min-h-[240px]">
+      <div className="h-[240px] sm:h-[270px] xl:h-auto xl:flex-1 xl:min-h-[260px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 12, right: 14, left: -12, bottom: 2 }}>
+          <LineChart data={data} margin={{ top: 12, right: 16, left: -12, bottom: 2 }}>
             <CartesianGrid stroke={gridStroke} strokeDasharray="2 3" />
             <XAxis
               dataKey="snrDb"

@@ -44,12 +44,12 @@ export function StatusBadge({
     <Comp
       type={onClick ? 'button' : undefined}
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap shrink-0 transition-colors ${styles.pill} ${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium max-w-full whitespace-nowrap shrink-0 transition-colors ${styles.pill} ${
         onClick ? 'cursor-pointer hover:brightness-110' : ''
       } ${className}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${styles.dot}`} />
-      <span>{label}</span>
+      <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${styles.dot}`} />
+      <span className="truncate">{label}</span>
     </Comp>
   );
 }
@@ -104,9 +104,15 @@ export function HelpTooltip({
 }: HelpTooltipProps) {
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
-  const [coords, setCoords] = useState<{ top: number; left: number; placement: 'top' | 'bottom' }>({
+  const [coords, setCoords] = useState<{
+    top: number;
+    left: number;
+    width: number;
+    placement: 'top' | 'bottom';
+  }>({
     top: 0,
     left: 0,
+    width: 280,
     placement: 'bottom',
   });
 
@@ -126,9 +132,9 @@ export function HelpTooltip({
     const trigger = triggerRef.current;
     if (!trigger) return;
     const rect = trigger.getBoundingClientRect();
-    const tooltipWidth = 280;
-    const estimatedHeight = 160;
     const margin = 12;
+    const tooltipWidth = Math.min(280, Math.max(200, window.innerWidth - margin * 2));
+    const estimatedHeight = 160;
 
     const spaceBelow = window.innerHeight - rect.bottom;
     const placement: 'top' | 'bottom' =
@@ -143,7 +149,7 @@ export function HelpTooltip({
     );
     const top = placement === 'bottom' ? rect.bottom + 8 : rect.top - 8;
 
-    setCoords({ top, left: clampedLeft, placement });
+    setCoords({ top, left: clampedLeft, width: tooltipWidth, placement });
   }, []);
 
   const openTooltip = useCallback(() => {
@@ -228,7 +234,7 @@ export function HelpTooltip({
             openTooltip();
           }
         }}
-        className="inline-flex items-center justify-center rounded-full p-0.5 text-slate-400 hover:text-blue-500 dark:text-slate-500 dark:hover:text-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors cursor-pointer"
+        className="inline-flex items-center justify-center rounded-full p-1 -m-0.5 text-slate-400 hover:text-blue-500 dark:text-slate-500 dark:hover:text-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors cursor-pointer"
       >
         <HelpCircle className="w-3.5 h-3.5" />
       </button>
@@ -246,7 +252,7 @@ export function HelpTooltip({
               position: 'fixed',
               top: coords.top,
               left: coords.left,
-              width: 280,
+              width: coords.width,
               transform: coords.placement === 'top' ? 'translateY(-100%)' : undefined,
               zIndex: 9999,
             }}
@@ -311,8 +317,8 @@ export function MetricCard({
   help?: HelpTooltipProps;
 }) {
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] px-4 py-3.5 flex flex-col justify-between">
-      <div className="flex items-center justify-between gap-1.5 mb-2">
+    <div className="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] px-3 py-2.5 sm:px-4 sm:py-3.5 flex flex-col justify-between min-w-0">
+      <div className="flex items-center justify-between gap-1.5 mb-1.5 sm:mb-2">
         <div className="flex items-center gap-1.5 min-w-0">
           <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${DOT_COLORS[dotColor]}`} />
           <span className="text-[10px] font-semibold tracking-wider uppercase text-slate-500 dark:text-slate-400 truncate">
@@ -321,18 +327,20 @@ export function MetricCard({
         </div>
         {help && <HelpTooltip {...help} />}
       </div>
-      <div className="flex items-baseline gap-1.5 mb-1">
+      <div className="flex items-baseline gap-1 sm:gap-1.5 mb-1 min-w-0">
         <span
-          className={`text-2xl font-semibold tracking-tight font-mono tabular-nums text-slate-900 dark:text-slate-100 ${valueClassName}`}
+          className={`text-xl sm:text-2xl font-semibold tracking-tight font-mono tabular-nums text-slate-900 dark:text-slate-100 truncate ${valueClassName}`}
         >
           {value}
         </span>
         {unit && (
-          <span className="text-xs font-mono text-slate-500 dark:text-slate-400">{unit}</span>
+          <span className="text-[11px] sm:text-xs font-mono text-slate-500 dark:text-slate-400 shrink-0">
+            {unit}
+          </span>
         )}
       </div>
       {helper && (
-        <p className="text-[11px] text-slate-500 dark:text-slate-500 leading-snug truncate">
+        <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-500 leading-snug truncate">
           {helper}
         </p>
       )}
@@ -462,7 +470,7 @@ export function NumericField({
         </label>
         {help && <HelpTooltip {...help} />}
       </div>
-      <div className="relative flex items-center rounded-lg border border-slate-300 dark:border-[#243044] bg-slate-50 dark:bg-[#090E1A] px-2.5 py-1.5 focus-within:border-blue-500">
+      <div className="relative flex items-center rounded-lg border border-slate-300 dark:border-[#243044] bg-slate-50 dark:bg-[#090E1A] px-2.5 py-2 sm:py-1.5 focus-within:border-blue-500">
         <input
           type="number"
           value={value}
@@ -477,7 +485,7 @@ export function NumericField({
               onChange(parsed);
             }
           }}
-          className="w-full bg-transparent text-xs font-mono tabular-nums text-slate-900 dark:text-slate-100 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+          className="w-full bg-transparent text-sm sm:text-xs font-mono tabular-nums text-slate-900 dark:text-slate-100 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
         />
         {unit && (
           <span className="ml-1.5 text-[11px] font-mono text-slate-500 shrink-0">{unit}</span>
@@ -510,7 +518,7 @@ export function SegmentedControl<T extends string>({
             key={opt.value}
             type="button"
             onClick={() => onChange(opt.value)}
-            className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+            className={`rounded-md px-2 py-2 sm:py-1.5 text-[11px] sm:text-xs font-medium leading-tight text-center transition-colors cursor-pointer ${
               active
                 ? 'bg-[#3B82F6] text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'

@@ -213,17 +213,17 @@ export function SimulationLab() {
   return (
     <div className="space-y-4">
       {/* Top Controls Toolbar: Technology Toggle, Presets, and Lifecycle Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3.5 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3 rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3 sm:p-3.5 shadow-xs">
         {/* Technology Toggle */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider hidden sm:inline">
             Modulation:
           </span>
-          <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#253248] p-0.5 bg-slate-100 dark:bg-[#0D1424]">
+          <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto rounded-lg border border-slate-200 dark:border-[#253248] p-0.5 bg-slate-100 dark:bg-[#0D1424]">
             <button
               type="button"
               onClick={() => setActiveLabTech('am')}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+              className={`rounded-md px-2.5 sm:px-3.5 py-2 sm:py-1.5 text-xs font-semibold transition-all cursor-pointer text-center ${
                 isAM
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -234,26 +234,26 @@ export function SimulationLab() {
             <button
               type="button"
               onClick={() => setActiveLabTech('fm')}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+              className={`rounded-md px-2.5 sm:px-3.5 py-2 sm:py-1.5 text-xs font-semibold transition-all cursor-pointer text-center ${
                 !isAM
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              FM (Angle Modulation)
+              FM (Angle Mod)
             </button>
           </div>
         </div>
 
         {/* Experiment Presets */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider hidden md:inline">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 sm:flex-wrap">
+          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider hidden md:inline shrink-0">
             Presets:
           </span>
           <button
             type="button"
             onClick={() => handlePreset('ideal')}
-            className={`rounded-lg px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer ${
+            className={`shrink-0 rounded-lg px-2.5 py-1.5 sm:py-1 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
               channel.presetId === 'ideal'
                 ? 'border-emerald-500 bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 font-semibold'
                 : 'border-slate-200 dark:border-[#243044] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#161F33]'
@@ -264,7 +264,7 @@ export function SimulationLab() {
           <button
             type="button"
             onClick={() => handlePreset('moderate')}
-            className={`rounded-lg px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer ${
+            className={`shrink-0 rounded-lg px-2.5 py-1.5 sm:py-1 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
               channel.presetId === 'moderate'
                 ? 'border-amber-500 bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold'
                 : 'border-slate-200 dark:border-[#243044] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#161F33]'
@@ -275,7 +275,7 @@ export function SimulationLab() {
           <button
             type="button"
             onClick={() => handlePreset('difficult')}
-            className={`rounded-lg px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer ${
+            className={`shrink-0 rounded-lg px-2.5 py-1.5 sm:py-1 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
               channel.presetId === 'difficult'
                 ? 'border-red-500 bg-red-500/10 text-red-500 dark:text-red-400 font-semibold'
                 : 'border-slate-200 dark:border-[#243044] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#161F33]'
@@ -286,12 +286,12 @@ export function SimulationLab() {
         </div>
 
         {/* Simulation Lifecycle Controls */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           {simulationState === 'running' ? (
             <button
               type="button"
               onClick={pauseSimulation}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-600 dark:text-amber-300 transition-colors cursor-pointer"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-2 sm:py-1.5 text-xs font-semibold text-amber-600 dark:text-amber-300 transition-colors cursor-pointer"
             >
               <Pause className="h-3.5 w-3.5" />
               <span>Pause</span>
@@ -300,7 +300,7 @@ export function SimulationLab() {
             <button
               type="button"
               onClick={startSimulation}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-2 sm:py-1.5 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               <span>{simulationState === 'paused' ? 'Resume' : 'Start Simulation'}</span>
@@ -311,22 +311,22 @@ export function SimulationLab() {
             type="button"
             onClick={resetSimulation}
             title="Reset playback cursor to t = 0 and return to Idle"
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-[#253248] bg-slate-100 dark:bg-[#131B2E] hover:bg-slate-200 dark:hover:bg-[#1C2740] px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 dark:border-[#253248] bg-slate-100 dark:bg-[#131B2E] hover:bg-slate-200 dark:hover:bg-[#1C2740] px-3 sm:px-2.5 py-2 sm:py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Reset</span>
+            <span>Reset</span>
           </button>
         </div>
       </div>
 
-      {/* Main Grid: Left Controls (4 cols), Right Metrics, Canvas Scopes & Spectrum (8 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      {/* Main Grid: Left Controls (4 cols on desktop, 2x2 grid on tablet), Right Metrics, Canvas Scopes & Spectrum (8 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
         {/* Left Column: Interactive Parameters */}
-        <div className="lg:col-span-4 xl:col-span-4 space-y-4">
+        <div className="lg:col-span-4 xl:col-span-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4 min-w-0">
           {/* 1. Signal Generator Panel */}
-          <PanelCard className="p-4 space-y-3.5">
-            <div className="flex items-center justify-between">
-              <div>
+          <PanelCard className="p-3.5 sm:p-4 space-y-3.5 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   1. Message & Carrier
                 </h2>
@@ -342,13 +342,13 @@ export function SimulationLab() {
               <label className="text-xs font-medium text-slate-600 dark:text-slate-300 block mb-1.5">
                 Message Waveform
               </label>
-              <div className="grid grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 {(['sine', 'square', 'triangle', 'sawtooth'] as WaveformType[]).map((w) => (
                   <button
                     key={w}
                     type="button"
                     onClick={() => updateGenerator({ waveform: w })}
-                    className={`rounded-md py-1.5 text-center text-xs font-medium capitalize transition-colors cursor-pointer ${
+                    className={`rounded-md py-2 sm:py-1.5 text-center text-xs font-medium capitalize transition-colors cursor-pointer ${
                       generator.waveform === w
                         ? 'bg-blue-600 text-white font-semibold shadow-xs'
                         : 'border border-slate-200 dark:border-[#243044] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#161F33]'
@@ -483,9 +483,9 @@ export function SimulationLab() {
           </PanelCard>
 
           {/* 2. Modulation Controls */}
-          <PanelCard className="p-4 space-y-3.5">
-            <div className="flex items-center justify-between">
-              <div>
+          <PanelCard className="p-3.5 sm:p-4 space-y-3.5 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {isAM ? '2. AM Modulation Parameters' : '2. FM Modulation Parameters'}
                 </h2>
@@ -623,9 +623,9 @@ export function SimulationLab() {
           </PanelCard>
 
           {/* 3. Channel & Noise Model Panel */}
-          <PanelCard className="p-4 space-y-3.5">
-            <div className="flex items-center justify-between">
-              <div>
+          <PanelCard className="p-3.5 sm:p-4 space-y-3.5 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
                   <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     3. Channel & Noise Model
@@ -657,11 +657,11 @@ export function SimulationLab() {
                   description="Equal-SNR scales noise to each attenuated signal so AM and FM are evaluated at identical measured received SNR. Weak-Signal fixes a single shared receiver thermal noise floor (referenced to common carrier power Ac²/2) so both AM and FM face identical absolute noise variance while path loss reduces received SNR."
                 />
               </div>
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 <button
                   type="button"
                   onClick={() => updateChannel({ noiseModel: 'equal-snr' })}
-                  className={`rounded-md p-2 text-left text-xs transition-colors cursor-pointer border ${
+                  className={`rounded-md p-2.5 sm:p-2 text-left text-xs transition-colors cursor-pointer border ${
                     !isWeakSignal
                       ? 'border-blue-500 bg-blue-500/10 text-blue-600 dark:text-blue-300 font-semibold'
                       : 'border-slate-200 dark:border-[#243044] text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
@@ -675,7 +675,7 @@ export function SimulationLab() {
                 <button
                   type="button"
                   onClick={() => updateChannel({ noiseModel: 'weak-signal' })}
-                  className={`rounded-md p-2 text-left text-xs transition-colors cursor-pointer border ${
+                  className={`rounded-md p-2.5 sm:p-2 text-left text-xs transition-colors cursor-pointer border ${
                     isWeakSignal
                       ? 'border-blue-500 bg-blue-500/10 text-blue-600 dark:text-blue-300 font-semibold'
                       : 'border-slate-200 dark:border-[#243044] text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
@@ -761,7 +761,7 @@ export function SimulationLab() {
           </PanelCard>
 
           {/* 4. Receiver Settings */}
-          <PanelCard className="p-4 space-y-3.5">
+          <PanelCard className="p-3.5 sm:p-4 space-y-3.5 min-w-0">
             <div className="flex items-center gap-1.5">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 {isAM ? '4. AM Envelope Detector' : '4. FM Frequency Discriminator'}
@@ -851,9 +851,9 @@ export function SimulationLab() {
         </div>
 
         {/* Right Column: Key Metrics, Synchronized Canvas Oscilloscopes & Spectrum */}
-        <div className="lg:col-span-8 xl:col-span-8 space-y-4">
+        <div className="lg:col-span-8 xl:col-span-8 space-y-4 min-w-0">
           {/* Key Metrics Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
             <MetricCard
               dotColor={!Number.isFinite(measuredSnrDb) || measuredSnrDb > 10 ? 'emerald' : 'amber'}
               label="MEASURED RX SNR"

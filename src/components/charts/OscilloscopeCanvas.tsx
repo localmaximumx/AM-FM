@@ -124,21 +124,23 @@ export function OscilloscopeCanvas({
       ctx.fillStyle = bgColor;
       ctx.fillRect(0, 0, width, cssHeight);
 
-      // Plot layout bounds
-      const padLeft = 48;
-      const padRight = 14;
+      // Responsive plot layout bounds for mobile & tablet widths
+      const isCompact = width < 480;
+      const isVeryCompact = width < 360;
+      const padLeft = isCompact ? 38 : 48;
+      const padRight = isCompact ? 10 : 14;
       const padTop = 22;
       const padBottom = 28;
       const plotW = Math.max(10, width - padLeft - padRight);
       const plotH = Math.max(10, cssHeight - padTop - padBottom);
 
-      // Draw graticule grid (5 horizontal divisions x 4 vertical divisions)
+      // Draw graticule grid (5 horizontal divisions on desktop/tablet, 4 on very narrow phones)
       ctx.save();
       ctx.strokeStyle = gridColor;
       ctx.lineWidth = 1;
       ctx.setLineDash([2, 3]);
 
-      const vDivs = 5;
+      const vDivs = isVeryCompact ? 4 : 5;
       for (let i = 0; i <= vDivs; i++) {
         const x = Math.round(padLeft + (plotW * i) / vDivs) + 0.5;
         ctx.beginPath();
@@ -189,7 +191,7 @@ export function OscilloscopeCanvas({
 
       // Draw Y-axis labels
       ctx.fillStyle = textColor;
-      ctx.font = '10px "JetBrains Mono", ui-monospace, monospace';
+      ctx.font = `${isCompact ? '9.5px' : '10px'} "JetBrains Mono", ui-monospace, monospace`;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       const yTickVals = [yMax, yMax / 2, 0, -yMax / 2, -yMax];
@@ -199,8 +201,12 @@ export function OscilloscopeCanvas({
         const formatted =
           val === 0
             ? '0.0'
-            : `${val > 0 ? '+' : ''}${Math.abs(val) >= 10 ? val.toFixed(1) : val.toFixed(2)}`;
-        ctx.fillText(formatted, padLeft - 6, y);
+            : `${val > 0 ? '+' : ''}${
+                Math.abs(val) >= 10 || (isCompact && Math.abs(val) >= 1)
+                  ? val.toFixed(1)
+                  : val.toFixed(2)
+              }`;
+        ctx.fillText(formatted, padLeft - 5, y);
       }
 
       // Draw X-axis labels (stable relative time axis 0 .. window in us or ms)
@@ -316,26 +322,30 @@ export function OscilloscopeCanvas({
             ? 'PAUSED'
             : 'IDLE';
 
+      const isShortHeader = width < 540;
+
       ctx.fillStyle = cursorColor;
       ctx.beginPath();
       ctx.arc(padLeft + 6, 11, 3, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = textColor;
-      ctx.font = '600 10px "JetBrains Mono", ui-monospace, monospace';
+      ctx.font = `600 ${isCompact ? '9.5px' : '10px'} "JetBrains Mono", ui-monospace, monospace`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(
-        `${stateLabel} · t = ${tStartMs} → ${tEndMs} ms (${actualSpan + 1} native samples)`,
-        padLeft + 14,
-        11
-      );
+      const leftStatusText = isShortHeader
+        ? `${stateLabel} · ${tStartMs}–${tEndMs} ms`
+        : `${stateLabel} · t = ${tStartMs} → ${tEndMs} ms (${actualSpan + 1} native samples)`;
+      ctx.fillText(leftStatusText, padLeft + 14, 11);
 
       // Top-right horizontal scale indicator
       ctx.fillStyle = mutedTextColor;
       ctx.textAlign = 'right';
-      const spanLabel =
-        timeUnit === 'us'
+      const spanLabel = isShortHeader
+        ? timeUnit === 'us'
+          ? `${Math.round(spanInUnit)} μs`
+          : `${spanInUnit.toFixed(2)} ms`
+        : timeUnit === 'us'
           ? `Window: ${Math.round(spanInUnit)} μs (${Math.round(spanInUnit / vDivs)} μs/div)`
           : `Window: ${spanInUnit.toFixed(2)} ms (${(spanInUnit / vDivs).toFixed(2)} ms/div)`;
       ctx.fillText(spanLabel, width - padRight, 11);
@@ -347,7 +357,7 @@ export function OscilloscopeCanvas({
       ctx.fillText(`Δt (${timeUnit})`, width - padRight, cssHeight - 2);
 
       // Bottom-left synchronized buffer playback position bar
-      const barW = Math.min(140, plotW * 0.28);
+      const barW = Math.min(isCompact ? 96 : 140, plotW * 0.28);
       const barH = 3;
       const barX = padLeft;
       const barY = cssHeight - 6;
@@ -386,7 +396,7 @@ export function OscilloscopeCanvas({
   }, [playback, drawFrame, height]);
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-4 flex flex-col">
+    <div className="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3 sm:p-4 flex flex-col min-w-0">
       {/* Header + Legend */}
       <div className="flex flex-wrap items-start justify-between gap-2 mb-2.5">
         <div className="min-w-0">
@@ -397,12 +407,12 @@ export function OscilloscopeCanvas({
             {help && <HelpTooltip {...help} />}
           </div>
           {subtitle && (
-            <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+            <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2 sm:truncate">
               {subtitle}
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 shrink-0">
           {traces.map((t) => (
             <div
               key={t.key}

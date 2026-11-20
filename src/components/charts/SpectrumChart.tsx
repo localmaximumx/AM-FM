@@ -44,11 +44,11 @@ export function SpectrumChart({
   const tooltipBorder = isDark ? '#2A364F' : '#CBD5E1';
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-4 flex flex-col">
-      <div className="flex items-start justify-between gap-2 mb-2">
+    <div className="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3 sm:p-4 flex flex-col min-w-0">
+      <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
-          <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+          <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 break-words sm:truncate">
             {subtitle}
           </p>
         </div>
@@ -109,7 +109,7 @@ export function SpectrumChart({
         <span className="text-[10px] font-mono text-slate-500">Frequency f (kHz)</span>
       </div>
 
-      <div className="rounded-lg border border-slate-200 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0C1322] px-3 py-1.5 font-mono text-[11px] text-slate-600 dark:text-slate-400 truncate">
+      <div className="rounded-lg border border-slate-200 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0C1322] px-3 py-1.5 font-mono text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed sm:truncate">
         {caption}
       </div>
     </div>

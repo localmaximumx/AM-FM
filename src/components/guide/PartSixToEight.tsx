@@ -114,7 +114,7 @@ export function PartSixToEight() {
         </p>
 
         <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#1E293B]">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full min-w-[580px] text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-100 dark:bg-[#0D1424] text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-[#1E293B]">
                 <th className="py-2.5 px-3 font-semibold">Control (Actual UI)</th>
@@ -377,7 +377,7 @@ export function PartSixToEight() {
         </p>
 
         <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#1E293B]">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full min-w-[540px] text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-100 dark:bg-[#0D1424] text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-[#1E293B]">
                 <th className="py-2.5 px-3 font-semibold">Criterion</th>
@@ -484,7 +484,7 @@ export function PartSixToEight() {
       {/* STAGE 31 */}
       <StageSection id="stage-31" stageNum={31} title="Complete Formula Reference Sheet">
         <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#1E293B]">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full min-w-[680px] text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-100 dark:bg-[#0D1424] text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-[#1E293B]">
                 <th className="py-2.5 px-2.5 font-semibold w-8">#</th>

@@ -41,9 +41,9 @@ export function TCOChart({ rows }: { rows: TCOBreakdownRow[] }) {
   ];
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-4 flex flex-col h-full">
+    <div className="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3.5 sm:p-4 flex flex-col h-full min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
-        <div>
+        <div className="min-w-0">
           <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">
             5-Year Cost Breakdown by Component
           </h3>
@@ -52,11 +52,11 @@ export function TCOChart({ rows }: { rows: TCOBreakdownRow[] }) {
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#253248] bg-slate-100 dark:bg-[#0D1424] p-0.5 text-[11px]">
+        <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#253248] bg-slate-100 dark:bg-[#0D1424] p-0.5 text-[11px] shrink-0">
           <button
             type="button"
             onClick={() => setShowReceivers(false)}
-            className={`rounded-md px-2 py-1 font-medium transition-colors cursor-pointer ${
+            className={`rounded-md px-2.5 py-1.5 sm:px-2 sm:py-1 font-medium transition-colors cursor-pointer ${
               !showReceivers
                 ? 'bg-blue-600 text-white'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -67,7 +67,7 @@ export function TCOChart({ rows }: { rows: TCOBreakdownRow[] }) {
           <button
             type="button"
             onClick={() => setShowReceivers(true)}
-            className={`rounded-md px-2 py-1 font-medium transition-colors cursor-pointer ${
+            className={`rounded-md px-2.5 py-1.5 sm:px-2 sm:py-1 font-medium transition-colors cursor-pointer ${
               showReceivers
                 ? 'bg-blue-600 text-white'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -78,13 +78,14 @@ export function TCOChart({ rows }: { rows: TCOBreakdownRow[] }) {
         </div>
       </div>
 
-      <div className="flex-1 min-h-[260px]">
+      <div className="h-[250px] sm:h-[280px] lg:h-auto lg:flex-1 lg:min-h-[260px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 10, right: 12, left: -10, bottom: 4 }} barSize={50}>
+          <BarChart data={data} margin={{ top: 10, right: 8, left: -14, bottom: 4 }} maxBarSize={46}>
             <CartesianGrid stroke={gridStroke} strokeDasharray="2 3" vertical={false} />
             <XAxis
               dataKey="name"
-              tick={{ fill: tickColor, fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}
+              interval={0}
+              tick={{ fill: tickColor, fontSize: 10, fontFamily: 'JetBrains Mono, monospace' }}
               axisLine={{ stroke: gridStroke }}
               tickLine={false}
             />

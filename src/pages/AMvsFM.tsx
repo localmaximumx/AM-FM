@@ -24,8 +24,8 @@ function VerificationBox({
   note?: string;
 }) {
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-slate-50/70 dark:bg-[#0D1424] p-4 flex flex-col justify-between space-y-3">
-      <div className="space-y-3">
+    <div className="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-slate-50/70 dark:bg-[#0D1424] p-3.5 sm:p-4 flex flex-col justify-between space-y-3 min-w-0">
+      <div className="space-y-3 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-[#1E293B] pb-2.5">
           <h4 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
             {title}
@@ -37,14 +37,14 @@ function VerificationBox({
           {rows.map((row) => (
             <div
               key={row.label}
-              className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-2 items-baseline"
+              className="grid grid-cols-1 sm:grid-cols-12 gap-0.5 sm:gap-2 items-baseline"
             >
               <dt className="sm:col-span-4 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 {row.label}
               </dt>
               <dd
-                className={`sm:col-span-8 text-slate-800 dark:text-slate-200 break-words ${
-                  row.mono ? 'font-mono text-[11.5px]' : ''
+                className={`sm:col-span-8 text-slate-800 dark:text-slate-200 [overflow-wrap:anywhere] ${
+                  row.mono ? 'font-mono text-[11px] sm:text-[11.5px]' : ''
                 }`}
               >
                 {row.value}
@@ -260,9 +260,9 @@ export function AMvsFM() {
 
       {/* 01 HEAD-TO-HEAD METRICS & SNR SWEEP */}
       <section className="space-y-3">
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5 items-stretch">
           {/* Left: Detailed Comparison Matrix */}
-          <PanelCard className="xl:col-span-7 p-5 flex flex-col justify-between">
+          <PanelCard className="xl:col-span-7 p-3.5 sm:p-5 flex flex-col justify-between min-w-0">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -281,8 +281,8 @@ export function AMvsFM() {
                 · Δf = {(fm.deviationHz / 1000).toFixed(1)} kHz · β = {fmMod.beta.toFixed(2)}
               </p>
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs">
+              <div className="overflow-x-auto -mx-1 px-1">
+                <table className="w-full min-w-[500px] text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-[#1E293B] text-[10px] font-mono uppercase tracking-wider">
                       <th className="py-2.5 pr-3 text-slate-500">Parameter</th>
@@ -468,7 +468,7 @@ export function AMvsFM() {
           </span>
         </div>
 
-        <PanelCard className="p-5 space-y-4">
+        <PanelCard className="p-3.5 sm:p-5 space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Verification 1: AM Modulation Index */}
             <VerificationBox

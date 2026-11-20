@@ -214,12 +214,12 @@ export function EngineeringDecision() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
           {/* Scenario 1: Rural Highlands and Regional Coverage */}
-          <PanelCard className="p-5 flex flex-col justify-between space-y-4">
+          <PanelCard className="p-4 sm:p-5 flex flex-col justify-between space-y-4 min-w-0">
             <div className="space-y-3.5">
-              <div className="flex items-start justify-between gap-3">
-                <div>
+              <div className="flex flex-wrap items-start justify-between gap-2.5">
+                <div className="min-w-0">
                   <h4 className="text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                     Scenario 1: Rural Highlands &amp; Regional Coverage
                   </h4>
@@ -294,10 +294,10 @@ export function EngineeringDecision() {
           </PanelCard>
 
           {/* Scenario 2: Urban Community Broadcasting */}
-          <PanelCard className="p-5 flex flex-col justify-between space-y-4">
+          <PanelCard className="p-4 sm:p-5 flex flex-col justify-between space-y-4 min-w-0">
             <div className="space-y-3.5">
-              <div className="flex items-start justify-between gap-3">
-                <div>
+              <div className="flex flex-wrap items-start justify-between gap-2.5">
+                <div className="min-w-0">
                   <h4 className="text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                     Scenario 2: Urban Community Broadcasting
                   </h4>
@@ -408,7 +408,7 @@ export function EngineeringDecision() {
         </div>
 
         {/* Editable Assumption Table */}
-        <PanelCard className="p-5 space-y-4">
+        <PanelCard className="p-3.5 sm:p-5 space-y-4 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">
@@ -420,21 +420,23 @@ export function EngineeringDecision() {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+          <div className="overflow-x-auto -mx-1 px-1">
+            <table className="w-full min-w-[620px] text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-[#1E293B] text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  <th className="py-2.5 pr-3">Assumption Parameter</th>
-                  <th className="py-2.5 px-3 text-amber-600 dark:text-amber-400">
+                  <th className="py-2.5 pr-3 sticky left-0 z-10 bg-white dark:bg-[#111827]">
+                    Assumption Parameter
+                  </th>
+                  <th className="py-2.5 px-3 text-amber-600 dark:text-amber-400 whitespace-nowrap">
                     Rural AM ({tcoAssumptions.ruralAm.sites} site{tcoAssumptions.ruralAm.sites === 1 ? '' : 's'})
                   </th>
-                  <th className="py-2.5 px-3 text-emerald-600 dark:text-emerald-400">
+                  <th className="py-2.5 px-3 text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
                     Rural FM ({tcoAssumptions.ruralFm.sites} site{tcoAssumptions.ruralFm.sites === 1 ? '' : 's'})
                   </th>
-                  <th className="py-2.5 px-3 text-blue-600 dark:text-blue-400">
+                  <th className="py-2.5 px-3 text-blue-600 dark:text-blue-400 whitespace-nowrap">
                     Urban AM ({tcoAssumptions.urbanAm.sites} site{tcoAssumptions.urbanAm.sites === 1 ? '' : 's'})
                   </th>
-                  <th className="py-2.5 pl-3 text-cyan-600 dark:text-cyan-400">
+                  <th className="py-2.5 pl-3 text-cyan-600 dark:text-cyan-400 whitespace-nowrap">
                     Urban FM ({tcoAssumptions.urbanFm.sites} site{tcoAssumptions.urbanFm.sites === 1 ? '' : 's'})
                   </th>
                 </tr>
@@ -449,7 +451,13 @@ export function EngineeringDecision() {
                         : 'hover:bg-slate-50/50 dark:hover:bg-[#131B2E]/50'
                     }
                   >
-                    <td className="py-2.5 pr-3 text-slate-700 dark:text-slate-200">
+                    <td
+                      className={`py-2.5 pr-3 sticky left-0 z-10 text-slate-700 dark:text-slate-200 ${
+                        row.category === 'receivers'
+                          ? 'bg-amber-50 dark:bg-[#181B25]'
+                          : 'bg-white dark:bg-[#111827]'
+                      }`}
+                    >
                       <div className="font-medium text-[12.5px]">{row.label}</div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">{row.unit}</div>
                     </td>
@@ -461,7 +469,7 @@ export function EngineeringDecision() {
                           min={0}
                           value={tcoAssumptions[colKey][row.key]}
                           onChange={(e) => updateCell(colKey, row.key, e.target.value)}
-                          className="w-24 rounded-md border border-slate-200 dark:border-[#253248] bg-slate-50 dark:bg-[#0B111E] px-2.5 py-1.5 text-xs font-mono tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-hidden"
+                          className="w-24 rounded-md border border-slate-200 dark:border-[#253248] bg-slate-50 dark:bg-[#0B111E] px-2.5 py-2 sm:py-1.5 text-sm sm:text-xs font-mono tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-hidden"
                         />
                       </td>
                     ))}
@@ -473,8 +481,8 @@ export function EngineeringDecision() {
         </PanelCard>
 
         {/* 5-Year Financial Breakdown Table & Chart */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          <PanelCard className="lg:col-span-7 p-5 flex flex-col justify-between space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+          <PanelCard className="lg:col-span-7 p-3.5 sm:p-5 flex flex-col justify-between space-y-4 min-w-0">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">
@@ -483,12 +491,14 @@ export function EngineeringDecision() {
                 <span className="text-xs text-slate-500 dark:text-slate-400">All figures in k USD</span>
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs">
+              <div className="overflow-x-auto -mx-1 px-1">
+                <table className="w-full min-w-[560px] text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-[#1E293B] text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      <th className="py-2.5 pr-2">Option</th>
-                      <th className="py-2.5 px-2 text-right">
+                      <th className="py-2.5 pr-2 sticky left-0 z-10 bg-white dark:bg-[#111827]">
+                        Option
+                      </th>
+                      <th className="py-2.5 px-2 text-right whitespace-nowrap">
                         <span className="inline-flex items-center gap-1 justify-end">
                           Infra CAPEX
                           <HelpTooltip
@@ -498,7 +508,7 @@ export function EngineeringDecision() {
                           />
                         </span>
                       </th>
-                      <th className="py-2.5 px-2 text-right">
+                      <th className="py-2.5 px-2 text-right whitespace-nowrap">
                         <span className="inline-flex items-center gap-1 justify-end">
                           5-Yr OPEX
                           <HelpTooltip
@@ -508,11 +518,11 @@ export function EngineeringDecision() {
                           />
                         </span>
                       </th>
-                      <th className="py-2.5 px-2 text-right">Infra 5-Yr</th>
-                      <th className="py-2.5 px-2 text-right text-amber-600 dark:text-amber-400">
+                      <th className="py-2.5 px-2 text-right whitespace-nowrap">Infra 5-Yr</th>
+                      <th className="py-2.5 px-2 text-right whitespace-nowrap text-amber-600 dark:text-amber-400">
                         Receiver Dist.
                       </th>
-                      <th className="py-2.5 pl-2 text-right font-bold text-slate-900 dark:text-white">
+                      <th className="py-2.5 pl-2 text-right whitespace-nowrap font-bold text-slate-900 dark:text-white">
                         Combined 5-Yr
                       </th>
                     </tr>
@@ -520,9 +530,9 @@ export function EngineeringDecision() {
                   <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
                     {tcoBreakdown.map((row) => (
                       <tr key={row.id}>
-                        <td className="py-2.5 pr-2 font-medium text-slate-800 dark:text-slate-200">
-                          <div className="text-[12.5px]">{row.label}</div>
-                          <div className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                        <td className="py-2.5 pr-2 sticky left-0 z-10 bg-white dark:bg-[#111827] font-medium text-slate-800 dark:text-slate-200">
+                          <div className="text-[12.5px] whitespace-nowrap">{row.label}</div>
+                          <div className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
                             {row.estimatedReceivers.toLocaleString()} rx × ${row.receiverCostUsd}
                           </div>
                         </td>
@@ -712,7 +722,7 @@ export function EngineeringDecision() {
           </div>
         </div>
 
-        <PanelCard className="p-5 space-y-5">
+        <PanelCard className="p-3.5 sm:p-5 space-y-5 min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h4 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">
@@ -744,7 +754,7 @@ export function EngineeringDecision() {
           )}
 
           {/* Criteria Sliders */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-3.5">
             {DECISION_CRITERIA_METADATA.map((crit) => {
               const rawVal = decisionWeights[crit.key];
               const normVal = decisionEvaluation.normalizedWeights[crit.key];
@@ -828,27 +838,29 @@ export function EngineeringDecision() {
           </div>
 
           {/* Decision Matrix Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+          <div className="overflow-x-auto -mx-1 px-1">
+            <table className="w-full min-w-[600px] text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-[#1E293B] text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  <th className="py-2.5 pr-3">Technology Option</th>
-                  <th className="py-2.5 px-2 text-right">
+                  <th className="py-2.5 pr-3 sticky left-0 z-10 bg-white dark:bg-[#111827]">
+                    Technology Option
+                  </th>
+                  <th className="py-2.5 px-2 text-right whitespace-nowrap">
                     Coverage* ({decisionEvaluation.normalizedWeights.coverageWeight.toFixed(0)}%)
                   </th>
-                  <th className="py-2.5 px-2 text-right">
+                  <th className="py-2.5 px-2 text-right whitespace-nowrap">
                     TCO ({decisionEvaluation.normalizedWeights.tcoWeight.toFixed(0)}%)
                   </th>
-                  <th className="py-2.5 px-2 text-right">
+                  <th className="py-2.5 px-2 text-right whitespace-nowrap">
                     Audio* ({decisionEvaluation.normalizedWeights.audioQualityWeight.toFixed(0)}%)
                   </th>
-                  <th className="py-2.5 px-2 text-right">
+                  <th className="py-2.5 px-2 text-right whitespace-nowrap">
                     Impl.* ({decisionEvaluation.normalizedWeights.implSimplicityWeight.toFixed(0)}%)
                   </th>
-                  <th className="py-2.5 px-2 text-right">
+                  <th className="py-2.5 px-2 text-right whitespace-nowrap">
                     Maint.* ({decisionEvaluation.normalizedWeights.maintSimplicityWeight.toFixed(0)}%)
                   </th>
-                  <th className="py-2.5 pl-3 text-right font-bold text-slate-900 dark:text-white">
+                  <th className="py-2.5 pl-3 text-right whitespace-nowrap font-bold text-slate-900 dark:text-white">
                     Weighted Score (0–10)
                   </th>
                 </tr>
@@ -862,10 +874,10 @@ export function EngineeringDecision() {
                   }
                 >
                   <td
-                    className={`py-3 pr-3 font-semibold text-[12.5px] ${
+                    className={`py-3 pr-3 sticky left-0 z-10 whitespace-nowrap font-semibold text-[12.5px] ${
                       decisionEvaluation.ruralWinner === 'AM'
-                        ? 'text-amber-600 dark:text-amber-400'
-                        : 'text-slate-500 dark:text-slate-400'
+                        ? 'bg-amber-50 dark:bg-[#171B24] text-amber-600 dark:text-amber-400'
+                        : 'bg-white dark:bg-[#111827] text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     Rural Highlands · AM
@@ -893,10 +905,10 @@ export function EngineeringDecision() {
                   }
                 >
                   <td
-                    className={`py-3 pr-3 font-semibold text-[12.5px] ${
+                    className={`py-3 pr-3 sticky left-0 z-10 whitespace-nowrap font-semibold text-[12.5px] ${
                       decisionEvaluation.ruralWinner === 'FM'
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-slate-500 dark:text-slate-400'
+                        ? 'bg-emerald-50 dark:bg-[#102026] text-emerald-600 dark:text-emerald-400'
+                        : 'bg-white dark:bg-[#111827] text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     Rural Highlands · FM ({tcoAssumptions.ruralFm.sites} Sites)
@@ -922,10 +934,10 @@ export function EngineeringDecision() {
                   }`}
                 >
                   <td
-                    className={`py-3 pr-3 font-semibold text-[12.5px] ${
+                    className={`py-3 pr-3 sticky left-0 z-10 whitespace-nowrap font-semibold text-[12.5px] ${
                       decisionEvaluation.urbanWinner === 'AM'
-                        ? 'text-amber-600 dark:text-amber-400'
-                        : 'text-slate-500 dark:text-slate-400'
+                        ? 'bg-amber-50 dark:bg-[#171B24] text-amber-600 dark:text-amber-400'
+                        : 'bg-white dark:bg-[#111827] text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     Urban Community · AM
@@ -951,10 +963,10 @@ export function EngineeringDecision() {
                   }
                 >
                   <td
-                    className={`py-3 pr-3 font-semibold text-[12.5px] ${
+                    className={`py-3 pr-3 sticky left-0 z-10 whitespace-nowrap font-semibold text-[12.5px] ${
                       decisionEvaluation.urbanWinner === 'FM'
-                        ? 'text-cyan-600 dark:text-cyan-400'
-                        : 'text-slate-500 dark:text-slate-400'
+                        ? 'bg-cyan-50 dark:bg-[#0F1F2B] text-cyan-600 dark:text-cyan-400'
+                        : 'bg-white dark:bg-[#111827] text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     Urban Community · FM

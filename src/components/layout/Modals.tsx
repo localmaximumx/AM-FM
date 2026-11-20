@@ -8,12 +8,16 @@ export function ResetSimulationModal() {
   if (!resetModalOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs"
+      onClick={() => setResetModalOpen(false)}
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="reset-dialog-title"
-        className="w-full max-w-md rounded-xl border border-slate-200 dark:border-[#243044] bg-white dark:bg-[#111827] p-5 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 dark:border-[#243044] bg-white dark:bg-[#111827] p-4 sm:p-5 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4 mb-2">
           <h2
@@ -25,7 +29,7 @@ export function ResetSimulationModal() {
           <button
             type="button"
             onClick={() => setResetModalOpen(false)}
-            className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-0.5 rounded"
+            className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1.5 -m-1 rounded-lg cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="h-4 w-4" />
@@ -41,7 +45,7 @@ export function ResetSimulationModal() {
           <button
             type="button"
             onClick={() => setResetModalOpen(false)}
-            className="rounded-lg border border-slate-200 dark:border-[#2A364F] bg-slate-100 dark:bg-[#161F33] px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E293B] cursor-pointer"
+            className="rounded-lg border border-slate-200 dark:border-[#2A364F] bg-slate-100 dark:bg-[#161F33] px-4 py-2 sm:py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E293B] cursor-pointer"
           >
             Cancel
           </button>
@@ -51,7 +55,7 @@ export function ResetSimulationModal() {
               resetAll();
               setResetModalOpen(false);
             }}
-            className="rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] px-3.5 py-1.5 text-xs font-medium text-white cursor-pointer"
+            className="rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] px-4 py-2 sm:py-1.5 text-xs font-medium text-white cursor-pointer"
           >
             Reset all
           </button>
@@ -66,21 +70,25 @@ export function HelpGuideModal() {
   if (!helpModalOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs"
+      onClick={() => setHelpModalOpen(false)}
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="help-dialog-title"
-        className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-xl border border-slate-200 dark:border-[#243044] bg-white dark:bg-[#111827] p-6 shadow-2xl space-y-4"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-xl border border-slate-200 dark:border-[#243044] bg-white dark:bg-[#111827] p-4 sm:p-6 shadow-2xl space-y-4"
       >
         <div className="flex items-start justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <div className="text-[11px] font-mono uppercase tracking-wider text-blue-500">
               ECE COMMUNICATION SYSTEMS GUIDE
             </div>
             <h2
               id="help-dialog-title"
-              className="text-lg font-semibold text-slate-900 dark:text-slate-100 mt-0.5"
+              className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100 mt-0.5"
             >
               AM/FM LAB — Signal Processing Pipeline
             </h2>
@@ -88,7 +96,7 @@ export function HelpGuideModal() {
           <button
             type="button"
             onClick={() => setHelpModalOpen(false)}
-            className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1 rounded"
+            className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1.5 -m-1 rounded-lg shrink-0 cursor-pointer"
             aria-label="Close help"
           >
             <X className="h-4 w-4" />
@@ -112,7 +120,7 @@ export function HelpGuideModal() {
               2. AM Modulation & Envelope Detector
             </div>
             <p>
-              <code className="font-mono text-amber-600 dark:text-amber-400">sAM(t) = Ac[1 + μ·mnorm(t)]cos(2πfc t)</code>.
+              <code className="font-mono text-amber-600 dark:text-amber-400 break-words">sAM(t) = Ac[1 + μ·mnorm(t)]cos(2πfc t)</code>.
               Receiver rectifies <code className="font-mono">r(t)</code>, tracks peaks with RC time
               constant <code className="font-mono">τ</code>, smooths carrier ripple, and removes DC.
               Setting <code className="font-mono">μ &gt; 1</code> reveals envelope folding distortion.
@@ -145,7 +153,7 @@ export function HelpGuideModal() {
           <button
             type="button"
             onClick={() => setHelpModalOpen(false)}
-            className="rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] px-4 py-1.5 text-xs font-medium text-white cursor-pointer"
+            className="rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] px-4 py-2 sm:py-1.5 text-xs font-medium text-white cursor-pointer"
           >
             Close
           </button>
@@ -160,15 +168,19 @@ export function PresetDetailsModal() {
   if (!detailPreset) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs"
+      onClick={() => setDetailPreset(null)}
+    >
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-lg rounded-xl border border-slate-200 dark:border-[#243044] bg-white dark:bg-[#111827] p-5 shadow-2xl space-y-4"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 dark:border-[#243044] bg-white dark:bg-[#111827] p-4 sm:p-5 shadow-2xl space-y-4"
       >
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-1">
               <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
                 {detailPreset.experimentLabel}
               </span>
@@ -181,7 +193,7 @@ export function PresetDetailsModal() {
           <button
             type="button"
             onClick={() => setDetailPreset(null)}
-            className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1 rounded"
+            className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1.5 -m-1 rounded-lg shrink-0 cursor-pointer"
             aria-label="Close preset details"
           >
             <X className="h-4 w-4" />
@@ -189,17 +201,17 @@ export function PresetDetailsModal() {
         </div>
 
         <div className="rounded-lg border border-slate-200 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0C1322] p-3 space-y-1.5 text-xs font-mono">
-          <div className="flex justify-between">
-            <span className="text-slate-500">Channel</span>
-            <span className="text-slate-900 dark:text-slate-100">{detailPreset.channelSummary}</span>
+          <div className="flex justify-between gap-2">
+            <span className="text-slate-500 shrink-0">Channel</span>
+            <span className="text-slate-900 dark:text-slate-100 text-right">{detailPreset.channelSummary}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-slate-500">AWGN</span>
-            <span className="text-slate-900 dark:text-slate-100">{detailPreset.awgnLabel}</span>
+          <div className="flex justify-between gap-2">
+            <span className="text-slate-500 shrink-0">AWGN</span>
+            <span className="text-slate-900 dark:text-slate-100 text-right">{detailPreset.awgnLabel}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-slate-500">Attenuation</span>
-            <span className="text-slate-900 dark:text-slate-100">{detailPreset.attenuationLabel}</span>
+          <div className="flex justify-between gap-2">
+            <span className="text-slate-500 shrink-0">Attenuation</span>
+            <span className="text-slate-900 dark:text-slate-100 text-right">{detailPreset.attenuationLabel}</span>
           </div>
         </div>
 
@@ -213,7 +225,7 @@ export function PresetDetailsModal() {
           <button
             type="button"
             onClick={() => setDetailPreset(null)}
-            className="rounded-lg border border-slate-200 dark:border-[#2A364F] bg-slate-100 dark:bg-[#161F33] px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E293B] cursor-pointer"
+            className="rounded-lg border border-slate-200 dark:border-[#2A364F] bg-slate-100 dark:bg-[#161F33] px-4 py-2 sm:py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E293B] cursor-pointer"
           >
             Close
           </button>
@@ -223,7 +235,7 @@ export function PresetDetailsModal() {
               loadPreset(detailPreset.id);
               setDetailPreset(null);
             }}
-            className="rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] px-3.5 py-1.5 text-xs font-medium text-white cursor-pointer"
+            className="rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] px-4 py-2 sm:py-1.5 text-xs font-medium text-white cursor-pointer"
           >
             Load preset
           </button>
