@@ -15,6 +15,7 @@ import { SimulationProvider, useSimulation } from './hooks/useSimulation';
 import { SimulationLab } from './pages/SimulationLab';
 import { AMvsFM } from './pages/AMvsFM';
 import { EngineeringDecision } from './pages/EngineeringDecision';
+import { LearningGuide } from './pages/LearningGuide';
 
 function SimulatorShell() {
   const { activeModule } = useSimulation();
@@ -28,6 +29,8 @@ function SimulatorShell() {
         return <AMvsFM />;
       case 'engineering-decision':
         return <EngineeringDecision />;
+      case 'learning-guide':
+        return <LearningGuide />;
       default:
         return <SimulationLab />;
     }

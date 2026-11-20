@@ -2,6 +2,7 @@ export type ModuleId =
   | 'simulation-lab'
   | 'am-vs-fm'
   | 'engineering-decision'
+  | 'learning-guide'
   | 'overview'
   | 'signal-generator'
   | 'am-modulation'

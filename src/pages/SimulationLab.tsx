@@ -212,59 +212,6 @@ export function SimulationLab() {
 
   return (
     <div className="space-y-4">
-      {/* Concise 4-Step First-Time Laboratory Workflow Guide */}
-      <div className="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] px-4 py-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-            Quick Lab Workflow
-          </span>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400">
-            DSP signals recompute immediately when settings change · Press Start Simulation to animate the oscilloscope
-          </span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 text-xs">
-          {[
-            {
-              step: '1',
-              title: 'Configure Message & Modulation',
-              desc: 'Choose AM or FM, waveform, fm, and modulation index/deviation.',
-            },
-            {
-              step: '2',
-              title: 'Select Channel Condition',
-              desc: 'Pick a preset or tune AWGN SNR, attenuation, and noise mode.',
-            },
-            {
-              step: '3',
-              title: 'Start & Observe Waveforms',
-              desc: 'Run smooth oscilloscope playback on 100 μs RF & 1.2 ms baseband scales.',
-            },
-            {
-              step: '4',
-              title: 'Compare Recovery & Metrics',
-              desc: 'Inspect Output SNR, NRMSE, and FFT spectrum, then open AM vs FM.',
-            },
-          ].map((item) => (
-            <div
-              key={item.step}
-              className="flex items-start gap-2.5 rounded-lg border border-slate-100 dark:border-[#1B2538] bg-slate-50/80 dark:bg-[#0D1424] px-2.5 py-2"
-            >
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-blue-600/15 text-[11px] font-mono font-bold text-blue-600 dark:text-blue-400">
-                {item.step}
-              </span>
-              <div className="min-w-0">
-                <div className="font-semibold text-slate-800 dark:text-slate-200 leading-tight">
-                  {item.title}
-                </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                  {item.desc}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* Top Controls Toolbar: Technology Toggle, Presets, and Lifecycle Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3.5 shadow-xs">
         {/* Technology Toggle */}

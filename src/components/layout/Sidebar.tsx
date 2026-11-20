@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Activity,
+  BookOpen,
   PanelLeftClose,
   PanelLeftOpen,
   Radio,
@@ -37,6 +38,12 @@ export const NAV_ITEMS: NavItemDef[] = [
     label: 'Engineering Decision',
     breadcrumb: 'AM/FM LAB / Engineering Decision & Ethiopian Scenarios',
     icon: RadioTower,
+  },
+  {
+    id: 'learning-guide',
+    label: 'Learning Guide',
+    breadcrumb: 'AM/FM LAB / Learning Guide',
+    icon: BookOpen,
   },
 ];
 

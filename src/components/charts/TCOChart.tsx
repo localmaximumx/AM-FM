@@ -44,10 +44,10 @@ export function TCOChart({ rows }: { rows: TCOBreakdownRow[] }) {
     <div className="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-4 flex flex-col h-full">
       <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <h3 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">
             5-Year Cost Breakdown by Component
           </h3>
-          <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             k USD, undiscounted · illustrative estimates
           </p>
         </div>

@@ -1,0 +1,993 @@
+# Implementation Prompt: Complete AM/FM Interactive Learning Guide
+
+You are working on my existing **AM/FM Communication Simulator** repository:
+
+https://github.com/localmaximumx/AM-FM
+
+I want you to add a complete, educational **Learning Guide** page that explains the communication process from beginning to end, including the theory, mathematical equations, physical meaning of each parameter, signal transformations, receiver operation, noise effects, and engineering interpretation.
+
+This is not a request to redesign the simulator or add more simulation features. The purpose is to help a student understand exactly what is happening inside the existing simulator and why.
+
+## 1. First: Inspect the existing project
+
+Before making changes:
+
+1. Inspect the current repository structure and navigation.
+2. Read the actual simulation implementation, particularly:
+   - `src/simulation/signalGenerator.ts`
+   - `src/simulation/am.ts`
+   - `src/simulation/fm.ts`
+   - `src/simulation/channel.ts`
+   - `src/simulation/demodulation.ts`
+   - `src/simulation/filters.ts`
+   - `src/simulation/metrics.ts`
+   - `src/simulation/engine.ts`
+   - `src/types/simulation.ts`
+   - Relevant pages and components.
+3. Identify the exact mathematical operations used by the simulator.
+4. Identify which operations are theoretical models and which are numerical approximations or discrete-time implementations.
+5. Use the actual implementation when describing simulator behavior.
+
+**Important:** Do not invent functionality that the simulator does not implement. If the theoretical course model and the software implementation differ, explain the difference explicitly.
+
+Preserve the existing visual identity, typography, dark engineering-laboratory aesthetic, navigation structure, and existing simulation functionality.
+
+## 2. Add a fourth navigation destination: Learning Guide
+
+The existing main navigation should remain:
+
+- Simulation Lab
+- AM vs FM Comparison
+- Engineering Decision
+
+Add:
+
+- Learning Guide
+
+The Learning Guide should be a dedicated page, not another crowded section inside the Simulation Lab.
+
+It should feel like a well-designed university engineering textbook combined with an interactive technical reference.
+
+Use a clear vertical learning sequence, with a small table of contents or chapter navigation that allows users to jump directly to a stage.
+
+Avoid overwhelming the user with excessive cards, decorative panels, or unnecessary subsections.
+
+Use:
+- Clear mathematical typography.
+- Properly rendered equations.
+- Signal-flow diagrams.
+- Annotated waveform illustrations.
+- Frequency-spectrum illustrations.
+- Small explanatory diagrams.
+- Comparison tables where useful.
+- Expandable derivations for more advanced mathematics.
+
+Make the page responsive.
+
+## 3. Learning Guide structure
+
+Organize the page into the following stages.
+
+# PART I — Understanding the communication system
+
+### Stage 1: What is an analog communication system?
+
+Explain:
+
+- What communication means in an engineering context.
+- Information source.
+- Message signal.
+- Transmitter.
+- Communication channel.
+- Receiver.
+- Destination.
+- Why modulation is necessary.
+- Why we cannot simply transmit ordinary low-frequency audio directly over long distances using a practical radio antenna.
+
+Introduce the complete communication chain:
+
+Information source → Message signal → Modulator → RF transmission → Channel → Receiver → Demodulator → Recovered message.
+
+Explain what happens to the signal at each point.
+
+Include a visual block diagram with arrows and short descriptions.
+
+Introduce the difference between:
+- Baseband signal.
+- Carrier signal.
+- Modulated passband signal.
+
+Define the important frequency terms.
+
+### Stage 2: Understanding the message signal
+
+Explain the audio/message signal before modulation.
+
+Define:
+
+- Message signal \(m(t)\).
+- Message amplitude.
+- Message frequency.
+- Message bandwidth \(W\).
+- Peak message amplitude \(m_p\).
+- Average message power \(P_m\).
+
+Explain the distinction between frequency and bandwidth.
+
+Use a simple sinusoidal example:
+
+\[
+m(t)=A_m\cos(2\pi f_m t)
+\]
+
+Explain every symbol and what changing each parameter does to the waveform.
+
+Use a representative message frequency within the simulator's 3–5 kHz educational range.
+
+Explain that real speech/audio is not a single sinusoid. It consists of many frequency components.
+
+Include a time-domain waveform and a conceptual frequency spectrum.
+
+Explain why the message bandwidth determines the required transmission bandwidth.
+
+# PART II — Amplitude Modulation
+
+### Stage 3: Understanding the carrier
+
+Introduce the carrier:
+
+\[
+c(t)=A_c\cos(2\pi f_c t)
+\]
+
+Explain:
+
+- Carrier amplitude \(A_c\).
+- Carrier frequency \(f_c\).
+- Carrier phase.
+- Why the carrier frequency is much higher than the message frequency.
+
+Show the carrier waveform and compare its timescale with the message waveform.
+
+Explain that the carrier itself does not contain the information in conventional AM; the information is represented by changes in its amplitude envelope.
+
+### Stage 4: Conventional AM modulation
+
+This is one of the most important sections.
+
+Derive the conventional AM expression:
+
+\[
+s_{AM}(t)=A_c[1+k_a m(t)]\cos(2\pi f_c t)
+\]
+
+Explain:
+
+- Why the message is scaled.
+- Why the constant 1 is included.
+- What amplitude sensitivity \(k_a\) means.
+- How the carrier amplitude changes according to the message.
+- How the envelope follows the message.
+
+Define the modulation index:
+
+\[
+\mu=k_a m_p
+\]
+
+For a single-tone message, also show the equivalent expression:
+
+\[
+s_{AM}(t)=A_c[1+\mu\cos(2\pi f_m t)]\cos(2\pi f_c t)
+\]
+
+Explain the three modulation conditions:
+
+1. Under-modulation: \(0<\mu<1\).
+2. 100% modulation: \(\mu=1\).
+3. Over-modulation: \(\mu>1\).
+
+Explain why over-modulation causes envelope distortion and why a simple envelope detector can no longer correctly recover the message.
+
+Include a clear illustration comparing the three conditions.
+
+Explain the envelope maximum and minimum:
+
+\[
+A_{\max}=A_c(1+\mu)
+\]
+
+\[
+A_{\min}=A_c(1-\mu)
+\]
+
+And how the modulation index can be estimated from an undistorted AM envelope:
+
+\[
+\mu=\frac{A_{\max}-A_{\min}}{A_{\max}+A_{\min}}
+\]
+
+Explain the limitations of measuring this from noisy or sampled waveforms.
+
+### Stage 5: AM frequency spectrum and bandwidth
+
+Explain how multiplication of the message and carrier produces two sidebands.
+
+For a single-tone message, show:
+
+\[
+s_{AM}(t)=A_c\cos(2\pi f_c t)
++\frac{\mu A_c}{2}\cos(2\pi(f_c+f_m)t)
++\frac{\mu A_c}{2}\cos(2\pi(f_c-f_m)t)
+\]
+
+Identify:
+
+- Carrier component.
+- Upper sideband (USB).
+- Lower sideband (LSB).
+
+Explain why the sidebands carry the message information.
+
+Derive the conventional AM bandwidth:
+
+\[
+B_T=2W
+\]
+
+Explain the difference between carrier frequency and occupied bandwidth.
+
+Include an annotated frequency spectrum.
+
+### Stage 6: AM transmitted power and efficiency
+
+Explain where the transmitted power goes.
+
+For a single-tone conventional AM signal:
+
+\[
+P_{USB}=P_{LSB}=\frac{\mu^2}{4}P_c
+\]
+
+\[
+P_T=P_c\left(1+\frac{\mu^2}{2}\right)
+\]
+
+\[
+\eta=\frac{\mu^2/2}{1+\mu^2/2}
+=\frac{\mu^2}{2+\mu^2}
+\]
+
+Explain:
+
+- Carrier power.
+- Sideband power.
+- Total transmitted power.
+- Modulation efficiency.
+- Why the carrier consumes power without carrying the information in the sidebands.
+
+Show how efficiency changes with modulation index.
+
+Make clear that the familiar 33.3% maximum applies to conventional single-tone AM at \(\mu=1\).
+
+Include a worked numerical example with understandable values.
+
+### Stage 7: AM demodulation — envelope detection
+
+Explain how the receiver extracts the original message from the AM envelope.
+
+Describe the conceptual diode-capacitor-resistor envelope detector:
+
+1. Diode rectification.
+2. Capacitor charging.
+3. Capacitor discharging through the resistor.
+4. Following the changing envelope.
+5. Removing the remaining DC component to recover the message.
+
+Explain why the time constant matters.
+
+Describe what happens when the time constant is too small or too large.
+
+Show the signal before detection, after envelope detection, and after DC removal/baseband filtering.
+
+Connect the explanation to the actual AM demodulation implementation in the simulator.
+
+Do not claim that the simulator physically models individual diode and capacitor components if it uses a mathematical envelope extraction method.
+
+# PART III — Other AM-family schemes from Chapter 3
+
+These are theoretical learning sections. They do not need to become additional selectable simulation modes.
+
+### Stage 8: DSB-SC
+
+Explain double-sideband suppressed-carrier modulation.
+
+Show:
+
+\[
+s_{DSB-SC}(t)=A_c m(t)\cos(2\pi f_c t)
+\]
+
+Explain:
+
+- Why the carrier is suppressed.
+- Why both sidebands remain.
+- Why it is more power-efficient than conventional AM.
+- Why it still requires twice the message bandwidth.
+- Why an envelope detector cannot correctly recover the message.
+- Why coherent detection is required.
+
+Explain the role of the local oscillator and carrier phase/frequency synchronization.
+
+### Stage 9: SSB
+
+Explain single-sideband modulation.
+
+Show the conceptual difference between transmitting both sidebands and transmitting only one.
+
+Explain:
+
+- USB and LSB.
+- Why only one sideband is sufficient.
+- Bandwidth reduction.
+- Power efficiency.
+- Filtering and generation complexity.
+- Coherent reception.
+
+Include a spectrum comparison between conventional AM, DSB-SC, and SSB.
+
+### Stage 10: VSB
+
+Explain vestigial sideband modulation.
+
+Describe how one complete sideband and a partial vestige of the other sideband are transmitted.
+
+Explain:
+
+- Why VSB exists.
+- Its bandwidth compromise.
+- Why filtering near low frequencies can make pure SSB difficult.
+- Its relationship to DSB and SSB.
+
+Include an illustrative spectrum.
+
+Do not invent a universal VSB SNR equation.
+
+### Stage 11: Compare AM-family modulation schemes
+
+Include a clear comparison table:
+
+| Property | Conventional AM | DSB-SC | SSB | VSB |
+|---|---|---|---|---|
+| Carrier | Present | Suppressed | Usually suppressed | Depends on implementation |
+| Sidebands | Two | Two | One | One plus vestige |
+| Bandwidth | \(2W\) | \(2W\) | \(W\) | Intermediate |
+| Power efficiency | Low | High | High | Depends on implementation |
+| Receiver | Envelope detector possible | Coherent | Coherent | Scheme-dependent |
+| Complexity | Low | Medium | High | Intermediate |
+
+Use the terminology and comparisons in Chapter 3. Explain the trade-offs rather than simply listing them.
+
+# PART IV — Frequency Modulation
+
+### Stage 12: Understanding angle modulation
+
+Explain the difference between amplitude modulation and angle modulation.
+
+For AM, information changes the carrier amplitude.
+
+For FM, information changes the instantaneous carrier frequency.
+
+Introduce the instantaneous frequency:
+
+\[
+f_i(t)=f_c+k_fm(t)
+\]
+
+Explain:
+
+- Instantaneous frequency.
+- Frequency sensitivity \(k_f\).
+- Frequency deviation.
+- Constant-envelope property.
+
+Also briefly explain the distinction between FM and PM as taught in Chapter 3.
+
+### Stage 13: FM signal generation
+
+Build the FM equation step by step.
+
+Start from instantaneous frequency:
+
+\[
+f_i(t)=f_c+k_fm(t)
+\]
+
+Then explain that phase is the integral of instantaneous angular frequency.
+
+Show:
+
+\[
+\theta(t)=2\pi f_c t+
+2\pi k_f\int_0^t m(\tau)d\tau
+\]
+
+Then:
+
+\[
+s_{FM}(t)=A_c\cos\left[
+2\pi f_c t+
+2\pi k_f\int_0^t m(\tau)d\tau
+\right]
+\]
+
+Explain every term and why integration appears in the equation.
+
+For a sinusoidal message, show:
+
+\[
+m(t)=A_m\cos(2\pi f_m t)
+\]
+
+\[
+\Delta f=k_fA_m
+\]
+
+\[
+\beta=\frac{\Delta f}{f_m}
+\]
+
+Explain the modulation index \(\beta\).
+
+Explain narrowband and wideband FM conceptually.
+
+Include an illustration where the carrier cycles become closer together and farther apart as the message changes.
+
+Make clear that the FM amplitude remains constant in the ideal mathematical model.
+
+### Stage 14: FM bandwidth and Carson's rule
+
+Introduce Carson's rule:
+
+\[
+B_T\approx2(\Delta f+f_m)
+\]
+
+For a general message, use the highest significant message frequency \(W\):
+
+\[
+B_T\approx2(\Delta f+W)
+\]
+
+Explain:
+
+- Why FM bandwidth is not simply twice the message bandwidth.
+- Why increasing deviation increases bandwidth.
+- Why increasing message frequency also affects bandwidth.
+- The role of modulation index.
+- Why FM has theoretically many sidebands, while Carson's rule provides a practical bandwidth estimate.
+
+Include a fully worked numerical example.
+
+Use the simulator's current parameter ranges as an example, while clearly identifying the values as educational scaled frequencies rather than actual broadcast allocations.
+
+### Stage 15: FM demodulation
+
+Explain how the receiver converts instantaneous frequency variations back into an amplitude/message signal.
+
+Describe the frequency discriminator approach from Chapter 3:
+
+1. Receive the FM waveform.
+2. Differentiate the waveform.
+3. Obtain a signal whose envelope depends on instantaneous frequency.
+4. Extract the envelope.
+5. Remove the DC component and recover the message.
+
+Explain why the derivative introduces a term related to instantaneous frequency.
+
+Also introduce the PLL conceptually as an alternative FM demodulator.
+
+Connect this explanation to the actual demodulation algorithm used by the simulator. If the implementation uses phase differences, instantaneous phase, or another numerical method, explain that implementation accurately and distinguish it from the lecture's frequency-discriminator circuit.
+
+# PART V — Communication channel and noise
+
+### Stage 16: What happens in the communication channel?
+
+Explain that the transmitted signal does not arrive perfectly.
+
+Introduce:
+
+- Attenuation.
+- Noise.
+- Distortion.
+- Interference.
+- Received signal strength.
+- Signal-to-noise ratio.
+
+Explain the difference between attenuation and noise.
+
+Show:
+
+\[
+r(t)=s(t)+w(t)
+\]
+
+Explain that the received signal is the transmitted signal plus channel noise.
+
+### Stage 17: AWGN model
+
+Use Chapter 4 terminology.
+
+Explain:
+
+- Additive.
+- White.
+- Gaussian.
+
+Explain why AWGN is used as a mathematical channel model.
+
+Introduce the Gaussian noise distribution and its zero-mean assumption.
+
+Explain power spectral density (PSD).
+
+Use the one-sided PSD convention from the lecture:
+
+\[
+P_n=N_0B
+\]
+
+Explain the meaning and units of \(N_0\), \(B\), and \(P_n\).
+
+Explain equivalent noise bandwidth and why the receiver filter bandwidth matters.
+
+Connect this to the simulator's noise-generation implementation. If the implementation uses discrete-time Gaussian samples, explain how its variance relates to the configured noise power and sample rate.
+
+### Stage 18: Signal-to-noise ratio
+
+Introduce:
+
+\[
+SNR=\frac{P_s}{P_n}
+\]
+
+And:
+
+\[
+SNR_{dB}=10\log_{10}(SNR)
+\]
+
+Explain:
+
+- Signal power.
+- Noise power.
+- Linear SNR.
+- Decibel SNR.
+- Why a higher SNR generally means a cleaner signal.
+
+Use a small numerical example.
+
+Explain why SNR must be measured at a clearly defined point in the communication chain.
+
+### Stage 19: Pre-detection and post-detection SNR
+
+This is an essential Chapter 4 section.
+
+Explain the two measurement locations:
+
+**Pre-detection SNR**
+
+Measured after the RF/IF band-pass filter and before the demodulator.
+
+\[
+SNR_{pre}=\frac{P_s}{N_0B_T}
+\]
+
+Explain that the applicable transmission bandwidth \(B_T\) determines how much noise enters the receiver.
+
+**Post-detection SNR**
+
+Measured after the demodulator and baseband low-pass filter.
+
+\[
+SNR_{post}=
+\frac{\text{Average recovered-message power}}
+{\text{Average output-noise power}}
+\]
+
+Explain why the two SNR values are not necessarily equal.
+
+Explain how the demodulation scheme changes the signal and noise at the receiver output.
+
+Include a diagram marking the exact measurement locations in the receiver chain.
+
+### Stage 20: Reference SNR and figure of merit
+
+Explain the ideal baseband reference system.
+
+Introduce:
+
+\[
+F=\frac{SNR_{post}}{SNR_{ref}}
+\]
+
+Explain:
+
+- What the reference represents.
+- Why the figure of merit is dimensionless.
+- What \(F=1\) means.
+- What \(F<1\) means.
+- Why modulation schemes can have different noise performance.
+
+Follow the interpretation in Chapter 4.
+
+Do not calculate a figure of merit for the simulator unless the necessary reference model and assumptions actually exist in the implementation.
+
+### Stage 21: FM noise performance and threshold effect
+
+Explain why FM can achieve improved noise performance as received carrier-to-noise ratio increases.
+
+Introduce the FM threshold phenomenon.
+
+Explain:
+
+- What happens above the threshold.
+- What happens near the threshold.
+- What happens below the threshold.
+- Why the recovered audio can deteriorate rapidly below threshold.
+- Why high-SNR FM approximations cannot be extrapolated below threshold.
+
+Distinguish the theoretical reference threshold from the simulator's empirically measured degradation.
+
+If the simulator uses approximately 10 dB as a reference, clearly label it as a model-dependent reference, not a universal constant.
+
+Explain the meaning of the FM SNR sweep and how to interpret its measured output SNR and distortion.
+
+# PART VI — Understanding the actual simulator
+
+### Stage 22: Follow the complete signal through the simulator
+
+Create a detailed visual walkthrough of the actual simulator's processing pipeline.
+
+The user should be able to follow:
+
+1. Message generation.
+2. Carrier generation.
+3. AM or FM modulation.
+4. Channel attenuation and noise.
+5. Receiver filtering/settings.
+6. Demodulation.
+7. Baseband filtering.
+8. Recovered signal.
+9. SNR and distortion measurement.
+
+For every stage, explain:
+
+- What enters the stage.
+- What operation is performed.
+- What comes out.
+- The relevant formula.
+- What parameters control it.
+- What happens if a parameter is increased or decreased.
+- What the user should observe in the simulator.
+
+Show AM and FM as two branches after the message generation stage, then compare their receiver outputs.
+
+Use the actual source code to describe the implementation. Do not assume a physical circuit is implemented when the code uses a numerical approximation.
+
+### Stage 23: Understanding the simulator controls
+
+Create an illustrated reference for every major control.
+
+Explain the meaning and effect of:
+
+- Message amplitude.
+- Message frequency.
+- Carrier frequency.
+- AM modulation index.
+- FM frequency deviation.
+- FM modulation index.
+- Channel noise level.
+- Attenuation.
+- Receiver settings.
+- Simulation presets.
+
+For each control, explain:
+
+1. What it represents physically.
+2. Which equation it appears in.
+3. What increasing it does.
+4. What decreasing it does.
+5. Which waveform or metric should change.
+
+Do not list controls that do not exist in the actual interface.
+
+### Stage 24: Understanding the visualizations
+
+Explain how to read every major graph.
+
+Include:
+
+- Original message waveform.
+- Carrier waveform.
+- Transmitted AM waveform.
+- Transmitted FM waveform.
+- Received noisy waveform.
+- Recovered message waveform.
+- Frequency spectrum.
+- SNR comparison.
+- FM threshold sweep.
+
+For every graph, explain its axes, units, what the shape means, and what conclusions can be drawn.
+
+Explain the difference between a time-domain plot and a frequency-domain spectrum.
+
+Explain why the carrier may look like a dense band in a time-domain visualization.
+
+### Stage 25: Understanding the numerical results
+
+Explain all metrics actually displayed by the simulator.
+
+At minimum, where available:
+
+- Input SNR.
+- Received/pre-detection SNR.
+- Output/post-detection SNR.
+- Signal power.
+- Noise power.
+- Distortion or NRMSE.
+- FM threshold indicator.
+- Bandwidth estimates.
+
+Explain each metric's formula and units.
+
+Important distinctions:
+
+- Do not call an input SNR a measured receiver SNR.
+- Do not call NRMSE an SNR.
+- Explain how the simulator estimates each metric.
+- If a metric is only an approximation, label it accordingly.
+- Clearly distinguish theoretical calculations from discrete-time measurements.
+
+# PART VII — Experiments and engineering interpretation
+
+### Stage 26: Clean signal experiment
+
+Explain what should happen when noise is minimal.
+
+Compare:
+- Transmitted AM.
+- Recovered AM.
+- Transmitted FM.
+- Recovered FM.
+
+Explain why both systems should recover a reasonably clean message under suitable conditions.
+
+### Stage 27: Moderate-noise experiment
+
+Explain how noise affects the received signal and recovered audio.
+
+Compare AM and FM behavior under comparable received-signal conditions.
+
+Explain the importance of comparing equivalent conditions rather than giving one scheme an unfair advantage.
+
+### Stage 28: Weak-signal experiment
+
+Explain how attenuation and noise affect the receiver.
+
+Describe the FM threshold effect and the degradation of the recovered message.
+
+Explain why the outcome depends on receiver bandwidth, noise model, deviation, and detector implementation.
+
+### Stage 29: Interpreting the AM versus FM trade-off
+
+Provide a technically balanced comparison of:
+
+- Power efficiency.
+- Bandwidth.
+- Noise performance.
+- Receiver complexity.
+- Transmitter complexity.
+- Audio quality.
+- Weak-signal behavior.
+- Practical implementation.
+
+Explain that no modulation scheme is universally superior.
+
+### Stage 30: Applying the results to Ethiopia
+
+Connect the theory to the assignment's two required use cases:
+
+**Wide-area/rural broadcasting**
+- Coverage requirements.
+- Terrain and propagation considerations.
+- Infrastructure and power constraints.
+- Receiver availability.
+- Maintenance and cost.
+
+**Urban/community radio**
+- Interference environment.
+- Audio quality expectations.
+- Available spectrum.
+- Infrastructure.
+- Receiver availability.
+- Cost and operational complexity.
+
+Explain where AM may be defensible and where FM may be preferable.
+
+Do not present unverified Ethiopian frequency allocations, coverage figures, transmitter costs, or propagation claims as established facts. Clearly label assumptions and illustrative examples.
+
+# PART VIII — Formula reference and knowledge check
+
+### Stage 31: Complete formula reference
+
+At the end, provide a structured formula sheet organized into:
+
+1. Message signals.
+2. Conventional AM.
+3. AM modulation index.
+4. AM envelope.
+5. AM spectrum and bandwidth.
+6. AM power and efficiency.
+7. DSB-SC.
+8. SSB and VSB bandwidth.
+9. FM instantaneous frequency.
+10. FM instantaneous phase and signal.
+11. FM deviation and modulation index.
+12. Carson's rule.
+13. AWGN and noise power.
+14. Linear and decibel SNR.
+15. Pre-detection SNR.
+16. Post-detection SNR.
+17. Figure of merit.
+
+For every formula, provide:
+- Equation.
+- Meaning of every symbol.
+- Units.
+- Conditions or assumptions under which it applies.
+
+### Stage 32: Interactive knowledge checks
+
+Add a small number of useful questions throughout the guide.
+
+Examples:
+- What happens when the AM modulation index exceeds one?
+- Why does conventional AM transmit a carrier?
+- Why does DSB-SC need coherent detection?
+- Why does SSB require less bandwidth?
+- Why does FM phase contain an integral?
+- What does frequency deviation represent?
+- Why does increasing receiver bandwidth increase noise power?
+- Where is pre-detection SNR measured?
+- Why can FM deteriorate rapidly below threshold?
+
+Use short multiple-choice or reveal-the-answer interactions.
+
+Do not turn the guide into a long examination. Its main purpose is teaching.
+
+## 4. Educational quality requirements
+
+This page must be genuinely useful for someone studying analog communications for the first time.
+
+For every major concept:
+
+1. Explain the idea in plain language.
+2. Explain the physical meaning.
+3. Introduce the mathematical equation.
+4. Define every symbol.
+5. Derive the equation step by step where appropriate.
+6. Provide a numerical example.
+7. Connect it to a waveform, spectrum, or block diagram.
+8. Explain how it appears in the actual simulator.
+
+Do not simply place formulas in cards without explaining them.
+
+Do not skip mathematical reasoning.
+
+Use consistent notation with the course material:
+- \(m(t)\): message signal.
+- \(A_c\): carrier amplitude.
+- \(f_c\): carrier frequency.
+- \(f_m\): message frequency.
+- \(W\): message bandwidth.
+- \(\mu\): AM modulation index.
+- \(k_a\): AM amplitude sensitivity.
+- \(k_f\): FM frequency sensitivity.
+- \(\Delta f\): peak frequency deviation.
+- \(\beta\): FM modulation index.
+- \(N_0\): one-sided noise PSD under the lecture convention.
+- \(B_T\): transmission/receiver equivalent noise bandwidth, as appropriate.
+- \(SNR_{pre}\): pre-detection SNR.
+- \(SNR_{post}\): post-detection SNR.
+
+Use correct mathematical notation and distinguish angular frequency from ordinary frequency.
+
+## 5. Source-material requirements
+
+Use my provided course PDFs as the primary academic reference:
+
+- `Chapter 3 - AnalogCommunications.pdf`
+- `Chapter 4_PerformanceAnalogCommunications.pdf`
+
+Chapter 3 should be the primary source for modulation and demodulation theory.
+
+Chapter 4 should be the primary source for AWGN, noise PSD, equivalent noise bandwidth, receiver architecture, pre-detection SNR, post-detection SNR, reference SNR, figure of merit, and analog modulation noise performance.
+
+Preserve the course's terminology, assumptions, equations, and level of treatment.
+
+Do not silently replace the lecture's equations with unrelated textbook conventions.
+
+If an explanation goes beyond the supplied lecture material, label it clearly as an additional explanation.
+
+If the lecture does not provide a general formula for something, do not invent one.
+
+In particular:
+- Do not invent a general VSB output-SNR formula.
+- Do not treat the FM threshold as one universal fixed value.
+- Do not confuse pre-detection and post-detection SNR.
+- Do not assume all noise-power formulas use the same one-sided/two-sided PSD convention.
+- State the assumptions behind simplified bandwidth and power equations.
+
+## 6. Visual design requirements
+
+The guide should look like an integrated part of the existing engineering simulator.
+
+Keep:
+- Existing dark visual theme.
+- Existing typography.
+- Existing color language.
+- Existing component styling.
+- Existing navigation.
+
+Use diagrams where they genuinely improve understanding.
+
+Prioritize:
+- Signal-flow diagrams.
+- AM envelope comparisons.
+- AM frequency spectra.
+- FM instantaneous-frequency illustrations.
+- Receiver block diagrams.
+- Noise/SNR measurement-point diagrams.
+- Side-by-side signal comparisons.
+
+Avoid:
+- Excessive decorative cards.
+- Large empty spaces.
+- Repeating the same explanation in multiple places.
+- Overly long walls of text.
+- Unnecessary animations.
+- Unrelated stock images.
+
+Use lightweight SVG or CSS diagrams where appropriate. Ensure diagrams are readable and have labels.
+
+Math equations must render correctly on desktop and mobile.
+
+## 7. Implementation and quality constraints
+
+- Do not rewrite the existing DSP engine.
+- Do not change the behavior of existing simulations.
+- Do not remove existing features.
+- Do not add DSB-SC, SSB, or VSB as new simulator modes.
+- Do not replace existing charts.
+- Do not introduce unnecessary dependencies.
+- Reuse existing components where possible.
+- Keep the Learning Guide isolated from the simulation lifecycle.
+- Ensure all navigation links work.
+- Ensure the guide is responsive.
+- Ensure mathematical equations render properly.
+- Ensure there are no TypeScript errors.
+- Run the existing tests and production build.
+
+## 8. Final verification
+
+After implementation, provide:
+
+1. A summary of the new Learning Guide.
+2. The list of files created and modified.
+3. Confirmation that the guide's equations were checked against the course PDFs.
+4. Any equations or topics that could not be matched directly to the course material.
+5. Confirmation that existing simulator functionality was preserved.
+6. Test and production-build results.
+7. Any remaining limitations.
+
+**Final objective:** A student should be able to open the Learning Guide, understand every stage of the AM/FM communication process, follow the mathematics behind it, recognize the signals and spectra shown in the simulator, understand the noise and SNR measurements, and explain the engineering trade-offs without needing to guess what any part of the simulator is doing.
