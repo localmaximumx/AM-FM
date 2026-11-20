@@ -1,5 +1,9 @@
 # AM/FM LAB — Interactive Communication Systems Simulator
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-am--fm--simulator.vercel.app-000000?style=for-the-badge&logo=vercel)](https://am-fm-simulator.vercel.app)
+
+**Live Simulator:** [https://am-fm-simulator.vercel.app](https://am-fm-simulator.vercel.app)
+
 An interactive Electrical & Computer Engineering (ECE) communication systems laboratory simulator built with React, TypeScript, Vite, Tailwind CSS, HTML5 Canvas, Recharts, and Vitest.
 
 ## What the Simulator Does
