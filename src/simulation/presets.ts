@@ -125,16 +125,17 @@ export const EXPERIMENT_PRESETS: ExperimentPresetMeta[] = [
     badgeTone: 'danger',
     title: 'Weak signal',
     shortTitle: 'Weak signal',
-    description: 'Fixed noise floor with signal attenuation — demonstrates weak-signal path loss and FM threshold collapse.',
+    description:
+      'Shared fixed receiver noise floor with -18 dB path loss — lowers received SNR directly to test low-SNR recovery.',
     channelSummary: 'Weak signal',
-    awgnLabel: 'On · SNR ≈ 20 dB at 0 dB loss',
+    awgnLabel: 'On · 20 dB ref at 0 dB loss',
     attenuationLabel: '-18 dB (path loss)',
     engineeringNote:
-      'Fixed thermal noise floor: -18 dB path attenuation directly pulls received SNR down from 20 dB to ~2 dB, triggering FM threshold clicks.',
+      'Shared fixed receiver noise floor: -18 dB attenuation lowers received SNR from ~20 dB to ~2 dB, moving below the ~10 dB theoretical FM reference.',
     detailsBody: [
-      'Applies fixed receiver noise floor (referenced to 0 dB path loss at 20 dB SNR) with -18 dB path attenuation (a = 0.126).',
-      'The received signal is attenuated while the receiver thermal noise floor remains constant, demonstrating true path loss physics.',
-      'Received SNR drops to ~2 dB (well below the 10 dB FM threshold), illustrating FM threshold failure while AM remains intelligible.',
+      'Applies a shared receiver thermal noise floor (referenced to common carrier power Ac²/2 at 20 dB SNR) with -18 dB path attenuation (a = 0.126).',
+      'Both AM and FM face identical absolute noise variance while attenuation lowers received signal power, reducing measured received SNR by ~18 dB.',
+      'Received SNR falls to ~2 dB (below the ~10 dB theoretical FM reference); inspect Output SNR and NRMSE to observe actual measured recovery degradation.',
     ],
     applyChannel: {
       presetId: 'difficult',

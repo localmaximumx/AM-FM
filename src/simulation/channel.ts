@@ -13,6 +13,7 @@ function applyChannelToPath(
   awgnEnabled: boolean,
   snrDb: number,
   noiseModel: ChannelNoiseModel,
+  sharedFixedNoisePowerW: number | null,
   unitGaussian: Float64Array
 ): ChannelPathOutput {
   const N = transmitted.length;
@@ -27,27 +28,28 @@ function applyChannelToPath(
   const transmittedPowerW = computeSignalPower(transmitted);
   const receivedSignalPowerW = computeSignalPower(attenuated);
 
-  let noisePowerW = 0;
+  let targetNoisePowerW = 0;
   let noiseStdV = 0;
 
   if (awgnEnabled) {
     const snrLinear = Math.pow(10, snrDb / 10);
 
-    if (noiseModel === 'weak-signal') {
-      // Weak-signal experiment with fixed receiver thermal noise floor:
-      // Noise variance sigma_floor^2 is referenced to the nominal transmitted power at 0 dB path loss.
-      // As path attenuation reduces signal amplitude (alpha = 10^(A/20)),
-      // the received signal power drops (P_rx = alpha^2 * P_tx), while the noise floor remains constant.
-      // Consequently, path attenuation directly and independently degrades measured received SNR.
-      noisePowerW = transmittedPowerW / Math.max(1e-12, snrLinear);
+    if (noiseModel === 'weak-signal' && sharedFixedNoisePowerW !== null) {
+      // Weak-signal mode (shared fixed receiver thermal noise floor):
+      // Both AM and FM receivers experience the exact same absolute noise variance
+      // sigma_floor^2 referenced to a common nominal carrier power (P_ref at 0 dB loss).
+      // Path attenuation reduces received signal power (P_rx = alpha^2 * P_tx) while
+      // the receiver noise floor remains fixed, so measured SNR drops directly with path loss.
+      targetNoisePowerW = sharedFixedNoisePowerW;
     } else {
-      // Equal-SNR comparison:
-      // Noise power is scaled relative to the received (attenuated) signal power so that
-      // AM and FM are evaluated under identical effective channel SNR conditions.
-      noisePowerW = receivedSignalPowerW / Math.max(1e-12, snrLinear);
+      // Equal-SNR mode:
+      // Noise variance is scaled relative to each path's attenuated received signal power
+      // so AM and FM are compared at identical measured channel SNR regardless of path loss
+      // or differences in transmitted waveform power.
+      targetNoisePowerW = receivedSignalPowerW / Math.max(1e-12, snrLinear);
     }
 
-    noiseStdV = Math.sqrt(noisePowerW);
+    noiseStdV = Math.sqrt(Math.max(0, targetNoisePowerW));
 
     for (let i = 0; i < N; i++) {
       noise[i] = noiseStdV * unitGaussian[i];
@@ -89,12 +91,26 @@ export function simulateChannel(
   const unitGaussian = generateStandardGaussian(N, channelParams.seed);
   const noiseModel: ChannelNoiseModel = channelParams.noiseModel ?? 'equal-snr';
 
+  // Common nominal carrier reference power (constant-envelope FM power = Ac^2 / 2).
+  // Using a single shared reference guarantees AM and FM face identical absolute
+  // receiver thermal noise variance in weak-signal mode.
+  const fmTxPowerW = computeSignalPower(fmTransmitted);
+  const amTxPowerW = computeSignalPower(amTransmitted);
+  const referencePowerW = fmTxPowerW > 1e-12 ? fmTxPowerW : amTxPowerW;
+
+  const snrLinear = Math.pow(10, channelParams.snrDb / 10);
+  const sharedFixedNoisePowerW =
+    channelParams.awgnEnabled && noiseModel === 'weak-signal'
+      ? referencePowerW / Math.max(1e-12, snrLinear)
+      : null;
+
   const amPath = applyChannelToPath(
     amTransmitted,
     linearGain,
     channelParams.awgnEnabled,
     channelParams.snrDb,
     noiseModel,
+    sharedFixedNoisePowerW,
     unitGaussian
   );
 
@@ -104,6 +120,7 @@ export function simulateChannel(
     channelParams.awgnEnabled,
     channelParams.snrDb,
     noiseModel,
+    sharedFixedNoisePowerW,
     unitGaussian
   );
 
@@ -114,10 +131,14 @@ export function simulateChannel(
   return {
     linearGain,
     effectiveSnrDb: channelParams.awgnEnabled
-      ? (noiseModel === 'weak-signal' ? fmPath.actualSnrDb : channelParams.snrDb)
+      ? noiseModel === 'weak-signal'
+        ? fmPath.actualSnrDb
+        : channelParams.snrDb
       : Infinity,
     noiseBandwidthHz: fsHz / 2,
     noiseModel,
+    referencePowerW,
+    sharedNoiseFloorW: sharedFixedNoisePowerW !== null ? fmPath.noisePowerW : null,
     am: amPath,
     fm: fmPath,
     histogram,

@@ -202,58 +202,114 @@ describe('Engineering Audit Verification Suite', () => {
     expect(scaledM.inputSnrDb).toBe(15);
   });
 
-  it('computes monotonically improving NRMSE across SNR sweep with fair IF pre-filtering', () => {
+  it('computes monotonically improving NRMSE and Output SNR across high-resolution SNR sweep', () => {
     const sweep = computeSnrSweepCurve(DEFAULT_SIMULATION_CONFIG);
-    expect(sweep.length).toBeGreaterThan(5);
+    expect(sweep.length).toBeGreaterThanOrEqual(18);
+    // Covers sub-0 dB region through 40 dB
+    expect(sweep[0].snrDb).toBeLessThan(0);
+    expect(sweep[sweep.length - 1].snrDb).toBe(40);
     expect(sweep[0].amNrmse).toBeGreaterThan(sweep[sweep.length - 1].amNrmse);
     expect(sweep[0].fmNrmse).toBeGreaterThan(sweep[sweep.length - 1].fmNrmse);
+    expect(sweep[sweep.length - 1].fmOutputSnrDb).toBeGreaterThan(sweep[0].fmOutputSnrDb);
     // Above FM threshold, FM outperforms AM at 20 dB
     const p20 = sweep.find((p) => p.snrDb === 20)!;
     expect(p20.fmNrmse).toBeLessThan(p20.amNrmse);
+    expect(p20.fmOutputSnrDb).toBeGreaterThan(p20.amOutputSnrDb);
   });
 
-  it('demonstrates FM threshold collapse below 10 dB input SNR', () => {
+  it('distinguishes FM theoretical reference states (above / near / below) alongside measured recovery metrics', () => {
     const gen = generateSignals(baseGen);
     const fm = modulateFM(gen, baseGen, DEFAULT_SIMULATION_CONFIG.fm);
 
-    // Well above threshold (20 dB)
-    const chHigh = simulateChannel(fm.modulated, fm.modulated, baseGen.fsHz, {
-      ...DEFAULT_SIMULATION_CONFIG.channel,
-      awgnEnabled: true,
-      snrDb: 20,
-    });
-    const rxHigh = demodulateFM(chHigh.fm.received, baseGen, DEFAULT_SIMULATION_CONFIG.fm, DEFAULT_SIMULATION_CONFIG.receiver, chHigh.linearGain, 20);
+    const runAtSnr = (snrDb: number) => {
+      const ch = simulateChannel(fm.modulated, fm.modulated, baseGen.fsHz, {
+        ...DEFAULT_SIMULATION_CONFIG.channel,
+        noiseModel: 'equal-snr',
+        attenuationDb: 0,
+        awgnEnabled: true,
+        snrDb,
+      });
+      const rx = demodulateFM(
+        ch.fm.received,
+        baseGen,
+        DEFAULT_SIMULATION_CONFIG.fm,
+        DEFAULT_SIMULATION_CONFIG.receiver,
+        ch.linearGain,
+        snrDb
+      );
+      const metrics = computeRecoveryMetrics(gen.message, rx.recoveredMessage, snrDb, 'raw');
+      return { rx, metrics };
+    };
 
-    // Below threshold (5 dB)
-    const chLow = simulateChannel(fm.modulated, fm.modulated, baseGen.fsHz, {
-      ...DEFAULT_SIMULATION_CONFIG.channel,
-      awgnEnabled: true,
-      snrDb: 5,
-    });
-    const rxLow = demodulateFM(chLow.fm.received, baseGen, DEFAULT_SIMULATION_CONFIG.fm, DEFAULT_SIMULATION_CONFIG.receiver, chLow.linearGain, 5);
+    const high = runAtSnr(20);
+    const near = runAtSnr(10);
+    const low = runAtSnr(5);
 
-    expect(rxHigh.isAboveThreshold).toBe(true);
-    expect(rxHigh.thresholdMarginDb).toBe(10); // 20 - 10
-    expect(rxLow.isAboveThreshold).toBe(false);
-    expect(rxLow.thresholdMarginDb).toBe(-5);  // 5 - 10
+    expect(high.rx.isAboveThreshold).toBe(true);
+    expect(high.rx.theoreticalReferenceState).toBe('above');
+    expect(high.rx.thresholdMarginDb).toBe(10);
+    expect(near.rx.theoreticalReferenceState).toBe('near');
+    expect(low.rx.isAboveThreshold).toBe(false);
+    expect(low.rx.theoreticalReferenceState).toBe('below');
+    expect(low.rx.thresholdMarginDb).toBe(-5);
 
-    const mHigh = computeRecoveryMetrics(gen.message, rxHigh.recoveredMessage, 20, 'raw');
-    const mLow = computeRecoveryMetrics(gen.message, rxLow.recoveredMessage, 5, 'raw');
-
-    // NRMSE at 5 dB should be dramatically worse due to threshold click onset
-    expect(mLow.nrmsePercent).toBeGreaterThan(mHigh.nrmsePercent * 3);
+    // Measured NRMSE at 5 dB degrades significantly relative to 20 dB without artificial clamping
+    expect(low.metrics.nrmsePercent).toBeGreaterThan(high.metrics.nrmsePercent * 3);
+    expect(low.metrics.outputSnrDb).toBeLessThan(high.metrics.outputSnrDb);
   });
 
-  it('evaluates weighted decision matrix and correctly determines Ethiopian scenario winners', () => {
+  it('calculates complete 5-year TCO with separate receiver distribution and dynamic weighted decision winners', () => {
     const breakdown = calculateAllTCO(DEFAULT_TCO_ASSUMPTIONS);
-    const result = evaluateDecisionMatrix(breakdown);
 
-    // Rural Highlands: AM must win due to coverage, terrain diffraction, and single-site economics
-    expect(result.ruralWinner).toBe('AM');
-    expect(result.ruralAm.totalWeightedScore).toBeGreaterThan(result.ruralFm.totalWeightedScore);
+    // Verify receiver distribution and combined totals are computed accurately and kept distinct
+    const ruralAm = breakdown.find((r) => r.id === 'ruralAm')!;
+    const urbanFm = breakdown.find((r) => r.id === 'urbanFm')!;
+    expect(ruralAm.estimatedReceivers).toBe(5000);
+    expect(ruralAm.receiverDistributionKUsd).toBeCloseTo((5000 * 15) / 1000, 4);
+    expect(ruralAm.combined5YrKUsd).toBeCloseTo(
+      ruralAm.total5YrKUsd + ruralAm.receiverDistributionKUsd,
+      4
+    );
+    expect(urbanFm.estimatedReceivers).toBe(20000);
+    expect(urbanFm.receiverDistributionKUsd).toBeCloseTo((20000 * 18) / 1000, 4);
 
-    // Urban Addis Ababa: FM must win due to audio quality, electrical noise immunity, and rooftop simplicity
-    expect(result.urbanWinner).toBe('FM');
-    expect(result.urbanFm.totalWeightedScore).toBeGreaterThan(result.urbanAm.totalWeightedScore);
+    // Default weights: Rural -> AM, Urban -> FM
+    const defaultResult = evaluateDecisionMatrix(breakdown);
+    expect(defaultResult.isValidWeights).toBe(true);
+    expect(defaultResult.ruralWinner).toBe('AM');
+    expect(defaultResult.ruralAm.totalWeightedScore).toBeGreaterThan(
+      defaultResult.ruralFm.totalWeightedScore
+    );
+    expect(defaultResult.urbanWinner).toBe('FM');
+    expect(defaultResult.urbanFm.totalWeightedScore).toBeGreaterThan(
+      defaultResult.urbanAm.totalWeightedScore
+    );
+
+    // Shifting weights heavily to Audio Quality flips Rural winner dynamically to FM
+    const audioOnlyResult = evaluateDecisionMatrix(breakdown, {
+      coverageWeight: 0,
+      tcoWeight: 0,
+      audioQualityWeight: 100,
+      implSimplicityWeight: 0,
+      maintSimplicityWeight: 0,
+    });
+    expect(audioOnlyResult.ruralWinner).toBe('FM');
+    expect(audioOnlyResult.ruralFm.totalWeightedScore).toBeGreaterThan(
+      audioOnlyResult.ruralAm.totalWeightedScore
+    );
+
+    // Zero total weight is handled safely without throwing or fabricating a winner
+    const zeroWeightResult = evaluateDecisionMatrix(breakdown, {
+      coverageWeight: 0,
+      tcoWeight: 0,
+      audioQualityWeight: 0,
+      implSimplicityWeight: 0,
+      maintSimplicityWeight: 0,
+    });
+    expect(zeroWeightResult.isValidWeights).toBe(false);
+    expect(zeroWeightResult.totalWeight).toBe(0);
+    expect(zeroWeightResult.ruralWinner).toBe('NONE');
+    expect(zeroWeightResult.urbanWinner).toBe('NONE');
+    expect(zeroWeightResult.ruralAm.totalWeightedScore).toBe(0);
   });
 });

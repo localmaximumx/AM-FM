@@ -254,11 +254,20 @@ export function demodulateFM(
     recoveredMessage[n] = (discriminatorVoltage[n] - dcMean) * invGain;
   }
 
-  // Theoretical FM threshold (Rice / Carson click onset benchmark is typically ~10 dB)
+  // Theoretical FM threshold reference (textbook Rice / Carson click onset benchmark ~10 dB).
+  // Kept strictly separate from experimentally measured output degradation (NRMSE / Output SNR).
   void safeAc;
+  const ifBandwidthHz = 2 * ifHalfBw;
   const theoreticalThresholdDb = 10.0;
   const thresholdMarginDb = Number.isFinite(inputSnrDb) ? inputSnrDb - theoreticalThresholdDb : 30.0;
   const isAboveThreshold = Number.isFinite(inputSnrDb) ? inputSnrDb >= theoreticalThresholdDb : true;
+  const theoreticalReferenceState: 'above' | 'near' | 'below' = !Number.isFinite(inputSnrDb)
+    ? 'above'
+    : inputSnrDb >= theoreticalThresholdDb + 2
+      ? 'above'
+      : inputSnrDb >= theoreticalThresholdDb - 2
+        ? 'near'
+        : 'below';
 
   return {
     bandpassed,
@@ -266,8 +275,10 @@ export function demodulateFM(
     instantaneousFreqHz,
     discriminatorVoltage,
     recoveredMessage,
+    ifBandwidthHz,
     thresholdMarginDb,
     theoreticalThresholdDb,
+    theoreticalReferenceState,
     isAboveThreshold,
   };
 }

@@ -46,12 +46,12 @@ describe('Channel & Box-Muller AWGN', () => {
     expect(ch.am.actualSnrDb).toBeCloseTo(10, 0);
   });
 
-  it('models fixed receiver noise floor in weak-signal mode where attenuation reduces SNR', () => {
+  it('applies an identical shared receiver noise floor to AM and FM in weak-signal mode while attenuation lowers received SNR', () => {
     const gen = generateSignals(DEFAULT_SIMULATION_CONFIG.generator);
     const am = modulateAM(gen, DEFAULT_SIMULATION_CONFIG.generator, DEFAULT_SIMULATION_CONFIG.am);
     const fm = modulateFM(gen, DEFAULT_SIMULATION_CONFIG.generator, DEFAULT_SIMULATION_CONFIG.fm);
 
-    // Baseline at 0 dB path attenuation: SNR should match target 20 dB
+    // Baseline at 0 dB path attenuation
     const ch0 = simulateChannel(am.modulated, fm.modulated, DEFAULT_SIMULATION_CONFIG.generator.fsHz, {
       presetId: 'custom',
       noiseModel: 'weak-signal',
@@ -61,7 +61,7 @@ describe('Channel & Box-Muller AWGN', () => {
       seed: 42,
     });
 
-    // -10 dB path attenuation: received SNR should drop by 10 dB to ~10 dB
+    // -10 dB path attenuation
     const ch10 = simulateChannel(am.modulated, fm.modulated, DEFAULT_SIMULATION_CONFIG.generator.fsHz, {
       presetId: 'custom',
       noiseModel: 'weak-signal',
@@ -71,7 +71,7 @@ describe('Channel & Box-Muller AWGN', () => {
       seed: 42,
     });
 
-    // -20 dB path attenuation: received SNR should drop by 20 dB to ~0 dB
+    // -20 dB path attenuation
     const ch20 = simulateChannel(am.modulated, fm.modulated, DEFAULT_SIMULATION_CONFIG.generator.fsHz, {
       presetId: 'custom',
       noiseModel: 'weak-signal',
@@ -81,14 +81,31 @@ describe('Channel & Box-Muller AWGN', () => {
       seed: 42,
     });
 
-    expect(ch0.am.actualSnrDb).toBeCloseTo(20, 0.5);
-    expect(ch10.am.actualSnrDb).toBeCloseTo(10, 0.5);
-    expect(ch20.am.actualSnrDb).toBeCloseTo(0, 0.5);
+    // 1. Identical absolute receiver noise power & standard deviation across AM and FM
+    expect(ch0.am.noisePowerW).toBeCloseTo(ch0.fm.noisePowerW, 12);
+    expect(ch0.am.noiseStdV).toBeCloseTo(ch0.fm.noiseStdV, 12);
+    expect(ch10.am.noisePowerW).toBeCloseTo(ch10.fm.noisePowerW, 12);
+    expect(ch20.am.noisePowerW).toBeCloseTo(ch20.fm.noisePowerW, 12);
 
-    // FM path experiences the exact same path-loss SNR reduction
+    // 2. Noise floor stays constant as path attenuation changes
+    expect(ch10.fm.noisePowerW).toBeCloseTo(ch0.fm.noisePowerW, 12);
+    expect(ch20.fm.noisePowerW).toBeCloseTo(ch0.fm.noisePowerW, 12);
+    expect(ch10.am.noisePowerW).toBeCloseTo(ch0.am.noisePowerW, 12);
+
+    // 3. FM matches reference SNR directly (constant-envelope reference power = Ac^2 / 2)
     expect(ch0.fm.actualSnrDb).toBeCloseTo(20, 0.5);
     expect(ch10.fm.actualSnrDb).toBeCloseTo(10, 0.5);
     expect(ch20.fm.actualSnrDb).toBeCloseTo(0, 0.5);
+
+    // 4. Attenuation reduces received SNR by exact dB steps for both AM and FM
+    expect(ch0.am.actualSnrDb - ch10.am.actualSnrDb).toBeCloseTo(10, 5);
+    expect(ch0.am.actualSnrDb - ch20.am.actualSnrDb).toBeCloseTo(20, 5);
+    expect(ch0.fm.actualSnrDb - ch10.fm.actualSnrDb).toBeCloseTo(10, 5);
+    expect(ch0.fm.actualSnrDb - ch20.fm.actualSnrDb).toBeCloseTo(20, 5);
+
+    // 5. AM DSB-LC (mu = 0.5) has 1 + mu^2/2 = 1.125x carrier power (+0.51 dB above shared reference)
+    const expectedAmPowerOffsetDb = 10 * Math.log10(am.powerW / fm.powerW);
+    expect(ch0.am.actualSnrDb - ch0.fm.actualSnrDb).toBeCloseTo(expectedAmPowerOffsetDb, 5);
   });
 
   it('guarantees equal-SNR comparison when noiseModel is equal-snr regardless of attenuation', () => {
@@ -105,8 +122,9 @@ describe('Channel & Box-Muller AWGN', () => {
       seed: 42,
     });
 
-    // Even with -15 dB attenuation, equal-snr mode adjusts noise so received SNR is 18 dB
+    // Even with -15 dB attenuation, equal-snr mode adjusts noise so received SNR is 18 dB for both
     expect(chAtt.am.actualSnrDb).toBeCloseTo(18, 0.5);
     expect(chAtt.fm.actualSnrDb).toBeCloseTo(18, 0.5);
+    expect(Math.abs(chAtt.am.actualSnrDb - chAtt.fm.actualSnrDb)).toBeLessThan(0.1);
   });
 });

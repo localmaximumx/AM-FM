@@ -102,4 +102,39 @@ describe('End-to-End Simulation Integration', () => {
     });
     expect(simCarrierStage.amSpectrum.peakFreqKHz).toBeCloseTo(100.0, 0);
   });
+
+  it('uses the identical message signal for both AM and FM and matches default hand calculations within tolerance', () => {
+    const sim = runFullSimulation(DEFAULT_SIMULATION_CONFIG);
+    const { generated, amMod, fmMod } = sim;
+
+    // Both AM and FM operate on the single shared generated.message buffer
+    expect(generated.message.length).toBe(DEFAULT_SIMULATION_CONFIG.generator.sampleCount);
+    expect(amMod.modulated.length).toBe(generated.message.length);
+    expect(fmMod.modulated.length).toBe(generated.message.length);
+
+    // Verification 1: AM default (Ac = 1 V, mu = 0.5) => Vmax = 1.5 V, Vmin = 0.5 V, mu = 0.5
+    let obsMax = -Infinity;
+    let obsMin = Infinity;
+    for (let i = 0; i < amMod.upperEnvelope.length; i++) {
+      if (amMod.upperEnvelope[i] > obsMax) obsMax = amMod.upperEnvelope[i];
+      if (amMod.upperEnvelope[i] < obsMin) obsMin = amMod.upperEnvelope[i];
+    }
+    const obsMu = (obsMax - obsMin) / (obsMax + obsMin);
+    expect(Math.abs(obsMax - 1.5)).toBeLessThan(0.005);
+    expect(Math.abs(obsMin - 0.5)).toBeLessThan(0.005);
+    expect(Math.abs(obsMu - 0.5)).toBeLessThan(0.005);
+
+    // Verification 2: FM default (Delta f = 5 kHz, fm = 4 kHz) => beta = 1.25, Carson BW = 18 kHz
+    let obsMaxDevHz = 0;
+    for (let i = 0; i < fmMod.instantaneousFreqHz.length; i++) {
+      const dev = Math.abs(fmMod.instantaneousFreqHz[i] - DEFAULT_SIMULATION_CONFIG.generator.fcHz);
+      if (dev > obsMaxDevHz) obsMaxDevHz = dev;
+    }
+    const obsBeta = obsMaxDevHz / DEFAULT_SIMULATION_CONFIG.generator.fmHz;
+    const obsCarsonKHz = (2 * (obsMaxDevHz + DEFAULT_SIMULATION_CONFIG.generator.fmHz)) / 1000;
+    expect(fmMod.beta).toBeCloseTo(1.25, 4);
+    expect(fmMod.carsonBandwidthHz / 1000).toBeCloseTo(18.0, 4);
+    expect(Math.abs(obsBeta - 1.25)).toBeLessThan(0.01);
+    expect(Math.abs(obsCarsonKHz - 18.0)).toBeLessThan(0.05);
+  });
 });

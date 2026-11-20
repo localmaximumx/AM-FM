@@ -119,14 +119,19 @@ export interface SNRSweepPoint {
   snrDb: number;
   amNrmse: number;
   fmNrmse: number;
+  amOutputSnrDb: number;
+  fmOutputSnrDb: number;
 }
 
 /**
- * Sweeps channel SNR from 0 to 40 dB through the real AM & FM demodulators
- * to plot authentic recovery error (NRMSE %) vs Input SNR curves.
+ * Sweeps actual received channel SNR from -10 to 40 dB (with finer spacing around
+ * the low-SNR / threshold transition region) through the real AM & FM demodulators
+ * to plot authentic recovery NRMSE (%) and Output SNR (dB) vs. Received Channel SNR.
  */
 export function computeSnrSweepCurve(config: SimulationConfig): SNRSweepPoint[] {
-  const snrPoints = [0, 4, 7, 10, 13, 16, 20, 25, 30, 35, 40];
+  const snrPoints = [
+    -10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 9, 10, 11, 12, 14, 16, 20, 25, 30, 35, 40,
+  ];
   // Use a compact subset length if N is huge, keeping at least 4096 samples for smooth sweep
   const sweepGen = {
     ...config.generator,
@@ -138,8 +143,12 @@ export function computeSnrSweepCurve(config: SimulationConfig): SNRSweepPoint[] 
   const fmMod = modulateFM(generated, sweepGen, config.fm);
 
   return snrPoints.map((snrDb) => {
+    // Evaluate at exact received channel SNR (equal-snr, 0 dB path loss) so every X-axis
+    // point represents true measured received SNR, matching both equal-SNR and weak-signal modes.
     const chParams: ChannelParams = {
       ...config.channel,
+      noiseModel: 'equal-snr',
+      attenuationDb: 0,
       awgnEnabled: true,
       snrDb,
     };
@@ -151,16 +160,28 @@ export function computeSnrSweepCurve(config: SimulationConfig): SNRSweepPoint[] 
       config.fm,
       config.receiver,
       ch.linearGain,
-      snrDb
+      ch.fm.actualSnrDb
     );
 
-    const amM = computeRecoveryMetrics(generated.message, amRx.recoveredMessage, snrDb, config.analysis.reference);
-    const fmM = computeRecoveryMetrics(generated.message, fmRx.recoveredMessage, snrDb, config.analysis.reference);
+    const amM = computeRecoveryMetrics(
+      generated.message,
+      amRx.recoveredMessage,
+      ch.am.actualSnrDb,
+      config.analysis.reference
+    );
+    const fmM = computeRecoveryMetrics(
+      generated.message,
+      fmRx.recoveredMessage,
+      ch.fm.actualSnrDb,
+      config.analysis.reference
+    );
 
     return {
       snrDb,
       amNrmse: Number(Math.max(0.08, Math.min(100, amM.nrmsePercent)).toFixed(2)),
       fmNrmse: Number(Math.max(0.08, Math.min(100, fmM.nrmsePercent)).toFixed(2)),
+      amOutputSnrDb: Number(Math.max(-20, Math.min(80, amM.outputSnrDb)).toFixed(2)),
+      fmOutputSnrDb: Number(Math.max(-20, Math.min(80, fmM.outputSnrDb)).toFixed(2)),
     };
   });
 }

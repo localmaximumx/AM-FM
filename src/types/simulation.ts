@@ -45,7 +45,7 @@ export interface FMParams {
 
 export interface ChannelParams {
   presetId: ChannelPresetId;
-  noiseModel?: ChannelNoiseModel; // 'equal-snr' | 'weak-signal' (default 'weak-signal')
+  noiseModel?: ChannelNoiseModel; // 'equal-snr' | 'weak-signal' (default 'equal-snr')
   attenuationDb: number;   // A in dB (-40..0, default 0)
   awgnEnabled: boolean;    // true | false
   snrDb: number;           // Target input SNR in dB (0..40, default 20)
@@ -57,7 +57,7 @@ export interface ReceiverParams {
   amTauUs: number;         // RC time constant in microseconds (5..100, default 25)
   rectifier: RectifierMode;
   fmLimiterVolts: number;  // Limiter clipping level in V (0.5..2.0, default 1.0)
-  fmSlopeKdVPerKhz: number;// Discriminator slope kd in V/kHz (0.05..0.20, default 0.10)
+  fmSlopeKdVPerKhz: number;// Discriminator slope kd in V/kHz (0.05..0.25, default 0.10)
 }
 
 export interface AnalysisParams {
@@ -146,6 +146,8 @@ export interface ChannelSimulationOutput {
   effectiveSnrDb: number;
   noiseBandwidthHz: number;
   noiseModel: ChannelNoiseModel;
+  referencePowerW: number;
+  sharedNoiseFloorW: number | null;
   am: ChannelPathOutput;
   fm: ChannelPathOutput;
   histogram: {
@@ -165,14 +167,18 @@ export interface AMDemodulationOutput {
   isValidTau: boolean;
 }
 
+export type FMThresholdReferenceState = 'above' | 'near' | 'below';
+
 export interface FMDemodulationOutput {
   bandpassed: Float64Array;
   limited: Float64Array;
   instantaneousFreqHz: Float64Array;
   discriminatorVoltage: Float64Array;
   recoveredMessage: Float64Array;
+  ifBandwidthHz: number;
   thresholdMarginDb: number;
   theoreticalThresholdDb: number;
+  theoreticalReferenceState: FMThresholdReferenceState;
   isAboveThreshold: boolean;
 }
 
@@ -215,6 +221,7 @@ export interface TCOColumnAssumption {
   mastSiteKUsd: number;
   installationKUsd: number;
   receiverCostUsd: number;
+  estimatedReceivers: number;
   powerKw: number;
   hoursPerDay: number;
   electricityUsdPerKwh: number;
@@ -244,7 +251,10 @@ export interface TCOBreakdownRow {
   maintenanceKUsd: number;
   licenceKUsd: number;
   staffKUsd: number;
-  total5YrKUsd: number;
+  total5YrKUsd: number;             // Infrastructure 5-year total (CAPEX + 5-Yr OPEX)
+  estimatedReceivers: number;       // Illustrative receiver population assumption
+  receiverDistributionKUsd: number; // Consumer receiver distribution cost (k USD)
+  combined5YrKUsd: number;          // Infrastructure 5-Yr Total + Receiver Distribution (k USD)
   avgPerYrKUsd: number;
   receiverCostUsd: number;
   implementationComplexity: number;
@@ -268,12 +278,18 @@ export interface DecisionScoreDetail {
   totalWeightedScore: number;  // 0-10
 }
 
+export type DecisionWinner = 'AM' | 'FM' | 'TIE' | 'NONE';
+
 export interface DecisionEvaluationResult {
   weights: DecisionWeightConfig;
+  normalizedWeights: DecisionWeightConfig;
+  totalWeight: number;
+  isValidWeights: boolean;
+  includeReceiversInCost: boolean;
   ruralAm: DecisionScoreDetail;
   ruralFm: DecisionScoreDetail;
   urbanAm: DecisionScoreDetail;
   urbanFm: DecisionScoreDetail;
-  ruralWinner: 'AM' | 'FM';
-  urbanWinner: 'AM' | 'FM';
+  ruralWinner: DecisionWinner;
+  urbanWinner: DecisionWinner;
 }
