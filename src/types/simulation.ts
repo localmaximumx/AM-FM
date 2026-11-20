@@ -1,0 +1,233 @@
+export type ModuleId =
+  | 'overview'
+  | 'signal-generator'
+  | 'am-modulation'
+  | 'fm-modulation'
+  | 'channel-noise'
+  | 'receiver'
+  | 'signal-analysis'
+  | 'am-vs-fm';
+
+export type WaveformType = 'sine' | 'square' | 'triangle' | 'sawtooth';
+export type AMMode = 'dsb-lc' | 'dsb-sc';
+export type RectifierMode = 'half-wave' | 'full-wave';
+export type ReceiverMode = 'am' | 'fm' | 'both';
+export type ChannelPresetId = 'ideal' | 'moderate' | 'difficult' | 'custom';
+export type AnalysisStage = 'message' | 'carrier' | 'modulated' | 'received' | 'recovered';
+export type WindowType = 'rectangular' | 'hann' | 'hamming' | 'blackman';
+export type SpectrumScale = 'linear' | 'dbv';
+export type ReferenceMode = 'raw' | 'scaled';
+
+export interface SignalGeneratorParams {
+  waveform: WaveformType;
+  fmHz: number;        // Message frequency in Hz (default 4000)
+  amVolts: number;     // Message amplitude Am in V (default 1.0)
+  fcHz: number;        // Carrier frequency fc in Hz (default 100000)
+  acVolts: number;     // Carrier amplitude Ac in V (default 1.0)
+  fsHz: number;        // Sampling frequency fs in Hz (default 1_000_000)
+  sampleCount: number; // Number of samples N (default 8192)
+}
+
+export interface AMParams {
+  modulationIndex: number; // mu (0..1.5, default 0.50)
+  mode: AMMode;            // 'dsb-lc' | 'dsb-sc'
+}
+
+export interface FMParams {
+  deviationHz: number;     // Delta f in Hz (default 5000)
+}
+
+export interface ChannelParams {
+  presetId: ChannelPresetId;
+  attenuationDb: number;   // A in dB (-40..0, default 0)
+  awgnEnabled: boolean;    // true | false
+  snrDb: number;           // Target input SNR in dB (0..40, default 20)
+  seed: number;            // Integer random seed (default 42)
+}
+
+export interface ReceiverParams {
+  mode: ReceiverMode;
+  amTauUs: number;         // RC time constant in microseconds (5..100, default 25)
+  rectifier: RectifierMode;
+  fmLimiterVolts: number;  // Limiter clipping level in V (0.5..2.0, default 1.0)
+  fmSlopeKdVPerKhz: number;// Discriminator slope kd in V/kHz (0.05..0.20, default 0.10)
+}
+
+export interface AnalysisParams {
+  stage: AnalysisStage;
+  fftSize: number;         // 1024 | 2048 | 4096 | 8192
+  window: WindowType;
+  startKHz: number;
+  stopKHz: number;
+  scale: SpectrumScale;
+  reference: ReferenceMode;
+}
+
+export interface SimulationConfig {
+  generator: SignalGeneratorParams;
+  am: AMParams;
+  fm: FMParams;
+  channel: ChannelParams;
+  receiver: ReceiverParams;
+  analysis: AnalysisParams;
+}
+
+export interface ValidationResult {
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
+  nyquistHz: number;
+  samplesPerCarrierCycle: number;
+  samplesPerMessageCycle: number;
+  durationMs: number;
+}
+
+export interface GeneratedSignals {
+  time: Float64Array;
+  message: Float64Array;
+  normalizedMessage: Float64Array;
+  carrier: Float64Array;
+  messagePowerW: number;
+  carrierPowerW: number;
+  dt: number;
+  validation: ValidationResult;
+}
+
+export interface AMModulationOutput {
+  modulated: Float64Array;
+  upperEnvelope: Float64Array;
+  lowerEnvelope: Float64Array;
+  modulationIndex: number;
+  peakEnvelopeV: number;
+  minEnvelopeV: number;
+  bandwidthHz: number;
+  efficiencyPercent: number;
+  powerW: number;
+  regime: 'under' | 'critical' | 'over';
+}
+
+export interface FMModulationOutput {
+  modulated: Float64Array;
+  instantaneousFreqHz: Float64Array;
+  phaseDeviationRad: Float64Array;
+  beta: number;
+  deviationHz: number;
+  sensitivityHzPerV: number;
+  carsonBandwidthHz: number;
+  freqSwingHz: number;
+  minFreqHz: number;
+  maxFreqHz: number;
+  powerW: number;
+  regime: 'narrowband' | 'transition' | 'wideband';
+  besselCoefficients: number[]; // |J_0(beta)| .. |J_4(beta)|
+}
+
+export interface ChannelPathOutput {
+  transmitted: Float64Array;
+  attenuated: Float64Array;
+  noise: Float64Array;
+  received: Float64Array;
+  transmittedPowerW: number;
+  receivedSignalPowerW: number;
+  noisePowerW: number;
+  noiseStdV: number;
+  actualSnrDb: number;
+}
+
+export interface ChannelSimulationOutput {
+  linearGain: number;
+  effectiveSnrDb: number;
+  noiseBandwidthHz: number;
+  am: ChannelPathOutput;
+  fm: ChannelPathOutput;
+  histogram: {
+    binCenter: number;
+    density: number;
+    gaussianPdf: number;
+  }[];
+}
+
+export interface AMDemodulationOutput {
+  rectified: Float64Array;
+  detectedEnvelope: Float64Array;
+  recoveredMessage: Float64Array;
+  lpfCutoffHz: number;
+  tauUs: number;
+  isOvermodulated: boolean;
+  isValidTau: boolean;
+}
+
+export interface FMDemodulationOutput {
+  bandpassed: Float64Array;
+  limited: Float64Array;
+  instantaneousFreqHz: Float64Array;
+  discriminatorVoltage: Float64Array;
+  recoveredMessage: Float64Array;
+  thresholdMarginDb: number;
+}
+
+export interface RecoveryMetrics {
+  mse: number;
+  rmse: number;
+  nrmsePercent: number;
+  outputSnrDb: number;
+  inputSnrDb: number;
+  errorSignal: Float64Array;
+  alignedRecovered: Float64Array;
+}
+
+export interface SpectrumData {
+  freqsKHz: Float64Array;
+  magnitudes: Float64Array; // Linear V or dBV depending on scale
+  linearMagnitudes: Float64Array;
+  resolutionHz: number;
+  peakFreqKHz: number;
+  peakMagnitude: number;
+}
+
+export interface FullSimulationResult {
+  config: SimulationConfig;
+  generated: GeneratedSignals;
+  amMod: AMModulationOutput;
+  fmMod: FMModulationOutput;
+  channel: ChannelSimulationOutput;
+  amDemod: AMDemodulationOutput;
+  fmDemod: FMDemodulationOutput;
+  amMetrics: RecoveryMetrics;
+  fmMetrics: RecoveryMetrics;
+  amSpectrum: SpectrumData;
+  fmSpectrum: SpectrumData;
+}
+
+export interface TCOColumnAssumption {
+  sites: number;
+  equipmentKUsd: number;
+  mastSiteKUsd: number;
+  powerKw: number;
+  hoursPerDay: number;
+  electricityUsdPerKwh: number;
+  maintenancePctPerYr: number;
+  licenceKUsdPerYr: number;
+  staffKUsdPerYr: number;
+}
+
+export interface TCOAssumptions {
+  ruralAm: TCOColumnAssumption;
+  ruralFm: TCOColumnAssumption;
+  urbanAm: TCOColumnAssumption;
+  urbanFm: TCOColumnAssumption;
+}
+
+export interface TCOBreakdownRow {
+  id: 'ruralAm' | 'ruralFm' | 'urbanAm' | 'urbanFm';
+  label: string;
+  scenario: 'Rural' | 'Urban';
+  technology: 'AM' | 'FM';
+  capexKUsd: number;
+  energyKUsd: number;
+  maintenanceKUsd: number;
+  licenceKUsd: number;
+  staffKUsd: number;
+  total5YrKUsd: number;
+  avgPerYrKUsd: number;
+}
