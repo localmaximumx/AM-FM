@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -11,6 +12,18 @@ import {
 import { useSimulation } from '../../hooks/useSimulation';
 import { SpectrumScale } from '../../types/simulation';
 import { StatusBadge } from '../common/UIPrimitives';
+
+export interface SpectrumMarker {
+  freqKHz: number;
+  label: string;
+  color: string;
+}
+
+export interface SpectrumAnnotation {
+  label: string;
+  value: string;
+  color?: string;
+}
 
 export function SpectrumChart({
   title,
@@ -22,6 +35,8 @@ export function SpectrumChart({
   scale,
   caption,
   bandwidthLabel,
+  markers,
+  annotations,
   height = 200,
 }: {
   title: string;
@@ -33,6 +48,8 @@ export function SpectrumChart({
   scale: SpectrumScale;
   caption: string;
   bandwidthLabel?: string;
+  markers?: SpectrumMarker[];
+  annotations?: SpectrumAnnotation[];
   height?: number;
 }) {
   const { theme } = useSimulation();
@@ -42,6 +59,27 @@ export function SpectrumChart({
   const tickColor = isDark ? '#64748B' : '#64748B';
   const tooltipBg = isDark ? '#0D1424' : '#FFFFFF';
   const tooltipBorder = isDark ? '#2A364F' : '#CBD5E1';
+
+  // Snap each requested marker frequency to the nearest real FFT bin present in data
+  const snappedMarkers = useMemo(() => {
+    if (!markers || markers.length === 0 || data.length === 0) return [];
+    const minF = data[0].freqKHz;
+    const maxF = data[data.length - 1].freqKHz;
+    return markers
+      .filter((m) => m.freqKHz >= minF && m.freqKHz <= maxF)
+      .map((m) => {
+        let bestBin = data[0].freqKHz;
+        let bestDist = Math.abs(data[0].freqKHz - m.freqKHz);
+        for (let i = 1; i < data.length; i++) {
+          const d = Math.abs(data[i].freqKHz - m.freqKHz);
+          if (d < bestDist) {
+            bestDist = d;
+            bestBin = data[i].freqKHz;
+          }
+        }
+        return { ...m, binFreqKHz: bestBin };
+      });
+  }, [markers, data]);
 
   return (
     <div className="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3 sm:p-4 flex flex-col min-w-0">
@@ -55,6 +93,24 @@ export function SpectrumChart({
         <StatusBadge tone={badgeTone} label={badgeLabel} />
       </div>
 
+      {annotations && annotations.length > 0 && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2.5 rounded-lg border border-slate-200/80 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0D1424] px-3 py-2 text-[11px] font-mono tabular-nums">
+          {annotations.map((item) => (
+            <div key={item.label} className="min-w-0">
+              <div className="text-[10px] text-slate-500 uppercase tracking-wider truncate">
+                {item.label}
+              </div>
+              <div
+                className="font-semibold text-slate-800 dark:text-slate-200 truncate"
+                style={item.color ? { color: item.color } : undefined}
+              >
+                {item.value}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="w-full" style={{ height }}>
         {data.length === 0 ? (
           <div className="h-full flex items-center justify-center rounded-lg border border-dashed border-slate-200 dark:border-[#1E293B] text-xs font-mono text-slate-500">
@@ -62,7 +118,7 @@ export function SpectrumChart({
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 10, right: 10, left: -16, bottom: 2 }}>
+            <BarChart data={data} margin={{ top: 18, right: 12, left: -16, bottom: 2 }}>
               <CartesianGrid stroke={gridStroke} strokeDasharray="2 3" vertical={true} />
               <XAxis
                 dataKey="freqKHz"
@@ -92,6 +148,22 @@ export function SpectrumChart({
                   'Magnitude',
                 ]}
               />
+              {snappedMarkers.map((m, idx) => (
+                <ReferenceLine
+                  key={`${m.label}-${idx}`}
+                  x={m.binFreqKHz}
+                  stroke={m.color}
+                  strokeDasharray="3 3"
+                  strokeWidth={1.2}
+                  label={{
+                    value: m.label,
+                    position: 'top',
+                    fill: m.color,
+                    fontSize: 10,
+                    fontFamily: 'JetBrains Mono, monospace',
+                  }}
+                />
+              ))}
               <Bar dataKey="mag" fill={barColor} maxBarSize={4} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
@@ -109,7 +181,7 @@ export function SpectrumChart({
         <span className="text-[10px] font-mono text-slate-500">Frequency f (kHz)</span>
       </div>
 
-      <div className="rounded-lg border border-slate-200 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0C1322] px-3 py-1.5 font-mono text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed sm:truncate">
+      <div className="rounded-lg border border-slate-200 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0C1322] px-3 py-1.5 font-mono text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
         {caption}
       </div>
     </div>

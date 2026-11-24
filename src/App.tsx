@@ -13,8 +13,7 @@ import {
 import { MobileBottomNav, Sidebar } from './components/layout/Sidebar';
 import { SimulationProvider, useSimulation } from './hooks/useSimulation';
 import { SimulationLab } from './pages/SimulationLab';
-import { AMvsFM } from './pages/AMvsFM';
-import { EngineeringDecision } from './pages/EngineeringDecision';
+import { EngineeringAssessment } from './pages/EngineeringAssessment';
 import { LearningGuide } from './pages/LearningGuide';
 
 function SimulatorShell() {
@@ -25,10 +24,9 @@ function SimulatorShell() {
     switch (activeModule) {
       case 'simulation-lab':
         return <SimulationLab />;
-      case 'am-vs-fm':
-        return <AMvsFM />;
+      case 'engineering-assessment':
       case 'engineering-decision':
-        return <EngineeringDecision />;
+        return <EngineeringAssessment />;
       case 'learning-guide':
         return <LearningGuide />;
       default:

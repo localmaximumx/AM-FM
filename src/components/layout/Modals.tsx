@@ -106,45 +106,42 @@ export function HelpGuideModal() {
         <div className="grid sm:grid-cols-2 gap-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
           <div className="rounded-lg border border-slate-200 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0C1322] p-3.5 space-y-1.5">
             <div className="font-semibold text-slate-900 dark:text-slate-100">
-              1. Discrete-Time Grid & Signals
+              1. Signal Source &amp; Message Band
             </div>
             <p>
-              Time vector <code className="font-mono text-violet-600 dark:text-violet-400">t[n] = n / fs</code> (default{' '}
-              <code className="font-mono">fs = 1.00 MHz</code>,{' '}
-              <code className="font-mono">N = 8192</code>). Message tones (3–5 kHz) and carrier (100
-              kHz) are educational baseband/IF test frequencies rather than ITU MW/VHF allocations.
+              Choose a 3–5 kHz generated waveform or record your own voice. Sampling rates and
+              carrier scaling are configured automatically for accurate, alias-free baseband and
+              passband waveforms.
             </p>
           </div>
           <div className="rounded-lg border border-slate-200 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0C1322] p-3.5 space-y-1.5">
             <div className="font-semibold text-slate-900 dark:text-slate-100">
-              2. AM Modulation & Envelope Detector
+              2. AM Modulation &amp; Envelope Detector
             </div>
             <p>
-              <code className="font-mono text-amber-600 dark:text-amber-400 break-words">sAM(t) = Ac[1 + μ·mnorm(t)]cos(2πfc t)</code>.
-              Receiver rectifies <code className="font-mono">r(t)</code>, tracks peaks with RC time
-              constant <code className="font-mono">τ</code>, smooths carrier ripple, and removes DC.
-              Setting <code className="font-mono">μ &gt; 1</code> reveals envelope folding distortion.
+              Varies carrier amplitude using modulation index <code className="font-mono">μ</code>.
+              The receiver rectifies and smooths the envelope to recover the message. Setting{' '}
+              <code className="font-mono">μ &gt; 1</code> demonstrates overmodulation distortion.
             </p>
           </div>
           <div className="rounded-lg border border-slate-200 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0C1322] p-3.5 space-y-1.5">
             <div className="font-semibold text-slate-900 dark:text-slate-100">
-              3. FM Modulation & Discriminator
+              3. FM Modulation &amp; Discriminator
             </div>
             <p>
-              Phase integrated numerically:{' '}
-              <code className="font-mono text-emerald-600 dark:text-emerald-400">φ(t) = 2πkf ∫ m(τ)dτ</code>. Receiver
-              applies an IF bandpass filter, amplitude limiter, Hilbert analytic phase unwrapping,
-              numerical differentiation, and audio LPF.
+              Encodes the message in instantaneous frequency shifts (<code className="font-mono">Δf</code>).
+              The receiver filters, amplitude-limits, and discriminates frequency changes to recover
+              cleaner audio above the FM threshold.
             </p>
           </div>
           <div className="rounded-lg border border-slate-200 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0C1322] p-3.5 space-y-1.5">
             <div className="font-semibold text-slate-900 dark:text-slate-100">
-              4. AWGN Channel & Metrics
+              4. Channel Presets &amp; Verification
             </div>
             <p>
-              Box-Muller Gaussian noise scaled to target SNR (0–40 dB) with deterministic seed.
-              Metrics (MSE, RMSE, NRMSE, Output SNR) compare the actual demodulated output against{' '}
-              <code className="font-mono">m(t)</code>.
+              Compare Clean Channel, Moderate Noise, and Weak Signal conditions directly in the
+              Simulation Lab, then expand <strong>Performance Analysis &amp; Verification</strong>{' '}
+              for AM vs. FM sweep curves and live hand-calculation checks.
             </p>
           </div>
         </div>

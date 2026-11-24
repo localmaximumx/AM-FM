@@ -8,11 +8,14 @@ export function modulateAM(
 ): AMModulationOutput {
   const N = generated.time.length;
   const modulated = new Float64Array(N);
+  const amplitudeControl = new Float64Array(N);
   const upperEnvelope = new Float64Array(N);
   const lowerEnvelope = new Float64Array(N);
 
   const ac = Math.max(1e-6, genParams.acVolts);
+  const am = Math.max(1e-6, genParams.amVolts);
   const mu = Math.max(0, amParams.modulationIndex);
+  const ka = mu / am;
   const mNorm = generated.normalizedMessage;
   const isDsbSc = amParams.mode === 'dsb-sc';
 
@@ -21,12 +24,16 @@ export function modulateAM(
     const carrierCos = Math.cos(2 * Math.PI * genParams.fcHz * t);
 
     if (isDsbSc) {
-      const env = ac * mNorm[n];
+      const ctrl = mNorm[n];
+      const env = ac * ctrl;
+      amplitudeControl[n] = ctrl;
       modulated[n] = env * carrierCos;
       upperEnvelope[n] = Math.abs(env);
       lowerEnvelope[n] = -Math.abs(env);
     } else {
-      const env = ac * (1 + mu * mNorm[n]);
+      const ctrl = 1 + mu * mNorm[n]; // Equivalent to 1 + ka * m(t)
+      const env = ac * ctrl;
+      amplitudeControl[n] = ctrl;
       modulated[n] = env * carrierCos;
       upperEnvelope[n] = env;
       lowerEnvelope[n] = -env;
@@ -54,9 +61,11 @@ export function modulateAM(
 
   return {
     modulated,
+    amplitudeControl,
     upperEnvelope,
     lowerEnvelope,
     modulationIndex: mu,
+    sensitivityPerV: ka,
     peakEnvelopeV,
     minEnvelopeV,
     bandwidthHz,

@@ -6,7 +6,6 @@ import {
   PanelLeftOpen,
   Radio,
   RadioTower,
-  Scale,
   X,
 } from 'lucide-react';
 import { useSimulation } from '../../hooks/useSimulation';
@@ -30,25 +29,18 @@ export const NAV_ITEMS: NavItemDef[] = [
     icon: Activity,
   },
   {
-    id: 'am-vs-fm',
-    label: 'AM vs FM Comparison',
-    shortLabel: 'AM vs FM',
-    breadcrumb: 'AM/FM LAB / AM vs FM Comparison',
-    icon: Scale,
-  },
-  {
-    id: 'engineering-decision',
-    label: 'Engineering Decision',
-    shortLabel: 'Decision',
-    breadcrumb: 'AM/FM LAB / Engineering Decision & Ethiopian Scenarios',
-    icon: RadioTower,
-  },
-  {
     id: 'learning-guide',
     label: 'Learning Guide',
     shortLabel: 'Guide',
     breadcrumb: 'AM/FM LAB / Learning Guide',
     icon: BookOpen,
+  },
+  {
+    id: 'engineering-assessment',
+    label: 'Engineering Assessment',
+    shortLabel: 'Assessment',
+    breadcrumb: 'AM/FM LAB / Engineering Assessment',
+    icon: RadioTower,
   },
 ];
 
@@ -64,11 +56,8 @@ export function Sidebar({
     setActiveModule,
     sidebarCollapsed,
     setSidebarCollapsed,
-    config,
     simulationState,
   } = useSimulation();
-
-  const fsMHz = (config.generator.fsHz / 1e6).toFixed(2);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -192,8 +181,8 @@ export function Sidebar({
                   }
                 />
               </div>
-              <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-                fs = {fsMHz} MHz · N = {config.generator.sampleCount}
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                Simulation settings are configured automatically.
               </div>
             </div>
           )}
@@ -256,7 +245,7 @@ export function MobileBottomNav() {
       aria-label="Primary mobile navigation"
       className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-[#1B2436] bg-white/95 dark:bg-[#0B111E]/95 backdrop-blur-md pb-safe"
     >
-      <div className="grid grid-cols-4 h-14">
+      <div className="grid grid-cols-3 h-14">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = activeModule === item.id;

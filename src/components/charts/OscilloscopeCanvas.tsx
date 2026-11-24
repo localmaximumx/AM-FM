@@ -25,6 +25,12 @@ export interface OscilloscopeCanvasProps {
   height?: number;
   playback: PlaybackController;
   theme: 'dark' | 'light';
+  /** Optional explicit [min, max] Y bounds for offset signals such as 1 + ka*m(t) or fi(t) in kHz */
+  yBounds?: [number, number];
+  /** Optional reference horizontal axis value (defaults to 0) */
+  referenceLineY?: number;
+  /** Optional Y-axis unit label shown beside top-right or ticks */
+  yUnit?: string;
 }
 
 function niceSymmetricBound(rawMax: number): number {
@@ -64,13 +70,19 @@ export function OscilloscopeCanvas({
   height = 196,
   playback,
   theme,
+  yBounds,
+  referenceLineY = 0,
+  yUnit,
 }: OscilloscopeCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sizeRef = useRef<{ width: number; height: number }>({ width: 640, height });
 
-  // Compute stable symmetric vertical range once per DSP result (never jitters during animation)
-  const yMax = useMemo(() => {
+  // Compute stable vertical range once per DSP result (never jitters during animation)
+  const [yMinVal, yMaxVal] = useMemo<[number, number]>(() => {
+    if (yBounds && Number.isFinite(yBounds[0]) && Number.isFinite(yBounds[1]) && yBounds[1] > yBounds[0]) {
+      return yBounds;
+    }
     let peak = 0;
     for (const trace of traces) {
       const arr = trace.data;
@@ -84,8 +96,9 @@ export function OscilloscopeCanvas({
         if (Number.isFinite(v) && v > peak) peak = v;
       }
     }
-    return niceSymmetricBound(peak);
-  }, [traces]);
+    const bound = niceSymmetricBound(peak);
+    return [-bound, bound];
+  }, [traces, yBounds]);
 
   const drawFrame = useCallback(
     (snapshot: PlaybackSnapshot) => {
@@ -159,16 +172,24 @@ export function OscilloscopeCanvas({
       }
       ctx.restore();
 
-      // Zero-volt reference axis
-      const yZero = Math.round(padTop + plotH / 2) + 0.5;
-      ctx.save();
-      ctx.strokeStyle = zeroLineColor;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(padLeft, yZero);
-      ctx.lineTo(padLeft + plotW, yZero);
-      ctx.stroke();
-      ctx.restore();
+      const ySpan = Math.max(1e-9, yMaxVal - yMinVal);
+      const valueToY = (v: number) => {
+        const clamped = Math.max(yMinVal - ySpan * 0.05, Math.min(yMaxVal + ySpan * 0.05, v));
+        return padTop + ((yMaxVal - clamped) / ySpan) * plotH;
+      };
+
+      // Reference axis (0 V by default, or fc / 1.0 when customized)
+      if (referenceLineY >= yMinVal && referenceLineY <= yMaxVal) {
+        const yRef = Math.round(valueToY(referenceLineY)) + 0.5;
+        ctx.save();
+        ctx.strokeStyle = zeroLineColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yRef);
+        ctx.lineTo(padLeft + plotW, yRef);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Determine sample window from real Float64Array time axis
       const N = timeSec.length;
@@ -194,17 +215,26 @@ export function OscilloscopeCanvas({
       ctx.font = `${isCompact ? '9.5px' : '10px'} "JetBrains Mono", ui-monospace, monospace`;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      const yTickVals = [yMax, yMax / 2, 0, -yMax / 2, -yMax];
+      const yMid = (yMinVal + yMaxVal) / 2;
+      const yTickVals = [
+        yMaxVal,
+        (yMaxVal + yMid) / 2,
+        yMid,
+        (yMinVal + yMid) / 2,
+        yMinVal,
+      ];
       for (let i = 0; i < yTickVals.length; i++) {
         const val = yTickVals[i];
         const y = padTop + (plotH * i) / (yTickVals.length - 1);
         const formatted =
-          val === 0
+          Math.abs(val) < 1e-6
             ? '0.0'
-            : `${val > 0 ? '+' : ''}${
-                Math.abs(val) >= 10 || (isCompact && Math.abs(val) >= 1)
-                  ? val.toFixed(1)
-                  : val.toFixed(2)
+            : `${val > 0 && yMinVal < 0 ? '+' : ''}${
+                Math.abs(val) >= 100
+                  ? val.toFixed(0)
+                  : Math.abs(val) >= 10 || (isCompact && Math.abs(val) >= 1)
+                    ? val.toFixed(1)
+                    : val.toFixed(2)
               }`;
         ctx.fillText(formatted, padLeft - 5, y);
       }
@@ -231,11 +261,6 @@ export function OscilloscopeCanvas({
       ctx.beginPath();
       ctx.rect(padLeft, padTop, plotW, plotH);
       ctx.clip();
-
-      const valueToY = (v: number) => {
-        const clamped = Math.max(-yMax * 1.05, Math.min(yMax * 1.05, v));
-        return padTop + plotH / 2 - (clamped / yMax) * (plotH / 2);
-      };
 
       // Render each real DSP trace directly from Float64Array
       for (const trace of traces) {
@@ -354,7 +379,7 @@ export function OscilloscopeCanvas({
       ctx.fillStyle = mutedTextColor;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(`Δt (${timeUnit})`, width - padRight, cssHeight - 2);
+      ctx.fillText(yUnit ? `Y: ${yUnit} · Δt (${timeUnit})` : `Δt (${timeUnit})`, width - padRight, cssHeight - 2);
 
       // Bottom-left synchronized buffer playback position bar
       const barW = Math.min(isCompact ? 96 : 140, plotW * 0.28);
@@ -366,7 +391,7 @@ export function OscilloscopeCanvas({
       ctx.fillStyle = cursorColor;
       ctx.fillRect(barX, barY, Math.max(4, barW * snapshot.position), barH);
     },
-    [timeSec, traces, windowDurationSec, syncReferenceWindowSec, timeUnit, yMax, theme]
+    [timeSec, traces, windowDurationSec, syncReferenceWindowSec, timeUnit, yMinVal, yMaxVal, referenceLineY, yUnit, theme]
   );
 
   // Subscribe to the single coordinated playback controller & handle ResizeObserver cleanly

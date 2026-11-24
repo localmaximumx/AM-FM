@@ -24,7 +24,8 @@ export function besselJ(n: number, x: number): number {
 export function modulateFM(
   generated: GeneratedSignals,
   genParams: SignalGeneratorParams,
-  fmParams: FMParams
+  fmParams: FMParams,
+  initialIntegralM = 0
 ): FMModulationOutput {
   const N = generated.time.length;
   const modulated = new Float64Array(N);
@@ -39,7 +40,7 @@ export function modulateFM(
 
   const dt = generated.dt;
   const m = generated.message;
-  let integralM = 0;
+  let integralM = initialIntegralM;
   let minFreqHz = Infinity;
   let maxFreqHz = -Infinity;
 

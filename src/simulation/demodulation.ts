@@ -20,12 +20,22 @@ import {
  *   envelope folding distortion.
  * - For DSB-SC: coherent product detector r(t) * 2 cos(2*pi*fc*t) -> LPF -> scaling.
  */
+export interface DemodulationBlockOptions {
+  /** Override per-block DC subtraction (e.g., theoretical carrier bias) so voice blocks have zero DC step */
+  dcBiasOverride?: number;
+  /** Override baseband audio LPF cutoff (e.g., exact 3–5 kHz voice bandwidth limit) */
+  audioCutoffHzOverride?: number;
+  /** Override IF bandpass half-bandwidth in Hz */
+  ifHalfBwOverride?: number;
+}
+
 export function demodulateAM(
   received: Float64Array,
   genParams: SignalGeneratorParams,
   amParams: AMParams,
   rxParams: ReceiverParams,
-  channelGain: number
+  channelGain: number,
+  options?: DemodulationBlockOptions
 ): AMDemodulationOutput {
   const N = received.length;
   const dt = 1 / genParams.fsHz;
@@ -35,12 +45,18 @@ export function demodulateAM(
   const safeGain = Math.max(1e-4, channelGain);
   const safeAc = Math.max(1e-4, genParams.acVolts);
   const harmonicFactor = genParams.waveform === 'sine' ? 1.8 : 4.5;
-  const smoothingCutoff = Math.min(
-    genParams.fcHz * 0.45,
-    Math.max(genParams.fmHz * (genParams.waveform === 'sine' ? 2.5 : 4.5), lpfCutoffHz * 1.4)
-  );
+  const smoothingCutoff =
+    options?.audioCutoffHzOverride !== undefined
+      ? Math.min(genParams.fcHz * 0.45, options.audioCutoffHzOverride)
+      : Math.min(
+          genParams.fcHz * 0.45,
+          Math.max(genParams.fmHz * (genParams.waveform === 'sine' ? 2.5 : 4.5), lpfCutoffHz * 1.4)
+        );
   // Pre-detection IF bandpass filter (fair RF/IF selectivity matching FM receiver front-end)
-  const amIfHalfBw = Math.max(genParams.fmHz * harmonicFactor, smoothingCutoff);
+  const amIfHalfBw =
+    options?.ifHalfBwOverride !== undefined
+      ? options.ifHalfBwOverride
+      : Math.max(genParams.fmHz * harmonicFactor, smoothingCutoff);
   const ifFiltered = zeroPhaseBandPassFilter(received, genParams.fsHz, genParams.fcHz, amIfHalfBw);
 
   const trim = Math.min(Math.floor(N * 0.05), 256);
@@ -58,9 +74,12 @@ export function demodulateAM(
       const t = n * dt;
       mixed[n] = ifFiltered[n] * 2 * Math.cos(2 * Math.PI * genParams.fcHz * t);
     }
-    const audioCutoff = Math.min(genParams.fcHz * 0.4, Math.max(genParams.fmHz * 3.5, lpfCutoffHz));
+    const audioCutoff =
+      options?.audioCutoffHzOverride !== undefined
+        ? Math.min(genParams.fcHz * 0.4, options.audioCutoffHzOverride)
+        : Math.min(genParams.fcHz * 0.4, Math.max(genParams.fmHz * 3.5, lpfCutoffHz));
     const filtered = zeroPhaseLowPassFilter(mixed, genParams.fsHz, audioCutoff);
-    const dc = steadyMean(filtered);
+    const dc = options?.dcBiasOverride !== undefined ? options.dcBiasOverride : steadyMean(filtered);
     const recovered = new Float64Array(N);
     const scale = genParams.amVolts / (safeGain * safeAc);
     for (let n = 0; n < N; n++) {
@@ -119,7 +138,8 @@ export function demodulateAM(
 
   // Stage 4: Steady-state DC removal + Scaling
   // At mu = 0 (unmodulated carrier), avoid dividing noise/ripple by 1e-4; use nominal unity sensitivity.
-  const dcEnv = steadyMean(detectedEnvelope);
+  const dcEnv =
+    options?.dcBiasOverride !== undefined ? options.dcBiasOverride : steadyMean(detectedEnvelope);
   const recoveredMessage = new Float64Array(N);
   const effectiveMu = amParams.modulationIndex <= 1e-4 ? 1.0 : amParams.modulationIndex;
   const scaleFactor = genParams.amVolts / (safeGain * safeAc * effectiveMu);
@@ -158,7 +178,8 @@ export function demodulateFM(
   fmParams: FMParams,
   rxParams: ReceiverParams,
   channelGain: number,
-  inputSnrDb: number
+  inputSnrDb: number,
+  options?: DemodulationBlockOptions
 ): FMDemodulationOutput {
   const N = received.length;
   const dt = 1 / genParams.fsHz;
@@ -168,10 +189,10 @@ export function demodulateFM(
   const kf = Math.max(1e-4, fmParams.deviationHz / safeAm);
 
   // Step 1: IF Bandpass Pre-filter (Carson half-bandwidth + margin)
-  const ifHalfBw = Math.max(
-    fmParams.deviationHz + 1.5 * genParams.fmHz,
-    2.5 * genParams.fmHz
-  );
+  const ifHalfBw =
+    options?.ifHalfBwOverride !== undefined
+      ? options.ifHalfBwOverride
+      : Math.max(fmParams.deviationHz + 1.5 * genParams.fmHz, 2.5 * genParams.fmHz);
   const bandpassed = zeroPhaseBandPassFilter(received, genParams.fsHz, genParams.fcHz, ifHalfBw);
 
   // Step 2: AGC + Amplitude Limiter (strips amplitude noise)
@@ -230,7 +251,10 @@ export function demodulateFM(
   // Step 7: Post-detection Audio Low-Pass Filter
   // Allow higher cutoff for non-sinusoidal waveforms so square/triangle edges survive
   const harmonicFactor = genParams.waveform === 'sine' ? 1.8 : 4.5;
-  const audioCutoffHz = Math.min(genParams.fcHz * 0.35, genParams.fmHz * harmonicFactor);
+  const audioCutoffHz =
+    options?.audioCutoffHzOverride !== undefined
+      ? Math.min(genParams.fcHz * 0.35, options.audioCutoffHzOverride)
+      : Math.min(genParams.fcHz * 0.35, genParams.fmHz * harmonicFactor);
   const discriminatorVoltage = zeroPhaseLowPassFilter(
     rawDiscriminatorV,
     genParams.fsHz,
@@ -239,14 +263,19 @@ export function demodulateFM(
 
   // Step 8: Steady-state DC Block & Scale by 1 / (kd * kf) to recover m_hat(t)
   // Compute DC mean on the interior steady-state window so edge transients never bias gain/offset.
-  const trim = Math.min(Math.floor(N * 0.05), 256);
-  const steadyStart = trim;
-  const steadyEnd = Math.max(steadyStart + 1, N - trim);
-  let dcSum = 0;
-  for (let n = steadyStart; n < steadyEnd; n++) {
-    dcSum += discriminatorVoltage[n];
+  let dcMean = v0;
+  if (options?.dcBiasOverride !== undefined) {
+    dcMean = options.dcBiasOverride;
+  } else {
+    const trim = Math.min(Math.floor(N * 0.05), 256);
+    const steadyStart = trim;
+    const steadyEnd = Math.max(steadyStart + 1, N - trim);
+    let dcSum = 0;
+    for (let n = steadyStart; n < steadyEnd; n++) {
+      dcSum += discriminatorVoltage[n];
+    }
+    dcMean = dcSum / (steadyEnd - steadyStart);
   }
-  const dcMean = dcSum / (steadyEnd - steadyStart);
 
   const recoveredMessage = new Float64Array(N);
   const invGain = 1 / Math.max(1e-12, kdHz * kf);

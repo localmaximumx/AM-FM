@@ -1,6 +1,6 @@
 {
   "name": "AM/FM LAB — Communication Systems Simulator",
   "description": "Interactive ECE communication systems simulator for signal generation, AM/FM modulation, AWGN channel modeling, envelope & frequency discrimination demodulation, FFT spectrum analysis, and AM vs FM comparison.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

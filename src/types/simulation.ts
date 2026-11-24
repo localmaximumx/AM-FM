@@ -1,6 +1,6 @@
 export type ModuleId =
   | 'simulation-lab'
-  | 'am-vs-fm'
+  | 'engineering-assessment'
   | 'engineering-decision'
   | 'learning-guide'
   | 'overview'
@@ -14,6 +14,8 @@ export type ModuleId =
 export type SimulationLifecycleState = 'idle' | 'running' | 'paused';
 export type ChannelNoiseModel = 'equal-snr' | 'weak-signal';
 export type ActiveLabTechnology = 'am' | 'fm';
+export type MessageSourceMode = 'synthetic' | 'voice';
+export type ModulationProcessStep = 1 | 2 | 3 | 4;
 
 export type WaveformType = 'sine' | 'square' | 'triangle' | 'sawtooth';
 export type AMMode = 'dsb-lc' | 'dsb-sc';
@@ -103,9 +105,11 @@ export interface GeneratedSignals {
 
 export interface AMModulationOutput {
   modulated: Float64Array;
+  amplitudeControl: Float64Array; // 1 + ka*m(t) for DSB-LC, m_norm(t) for DSB-SC
   upperEnvelope: Float64Array;
   lowerEnvelope: Float64Array;
   modulationIndex: number;
+  sensitivityPerV: number;        // ka = mu / Am [V^-1]
   peakEnvelopeV: number;
   minEnvelopeV: number;
   bandwidthHz: number;
@@ -293,4 +297,92 @@ export interface DecisionEvaluationResult {
   urbanFm: DecisionScoreDetail;
   ruralWinner: DecisionWinner;
   urbanWinner: DecisionWinner;
+}
+
+export interface VoiceRecordingData {
+  rawMono: Float64Array;
+  sampleRateHz: number;
+  durationSec: number;
+  peakAmplitude: number;
+  rmsAmplitude: number;
+  estimatedBandwidthHz: number;
+  wasTruncated: boolean;
+  isNearSilent: boolean;
+  originalSpectrum: SpectrumData;
+}
+
+export interface VoiceConditioningResult {
+  audioFsHz: number;             // 24000 Hz conditioned audio rate
+  bandwidthLimitHz: number;      // 3000..5000 Hz educational message LPF limit
+  amVolts: number;               // Target message peak amplitude (Am)
+  durationSec: number;
+  conditionedMessage: Float64Array;   // Scaled to target peak Am (in Volts)
+  normalizedMessage: Float64Array;    // Scaled to [-1, 1]
+  dcOffsetRemovedV: number;
+  gainApplied: number;
+  peakAmplitudeV: number;
+  rmsAmplitudeV: number;
+  estimatedBandwidthHz: number;
+  isNearSilent: boolean;
+  conditionedSpectrum: SpectrumData;
+}
+
+export interface VoicePlaybackBuffer {
+  samples: Float32Array;
+  sampleRateHz: number;
+  durationSec: number;
+  peakBeforeLimit: number;
+  wasPeakLimited: boolean;
+}
+
+export interface VoiceInspectionSlice {
+  rfFsHz: number;
+  rfCarrierHz: number;
+  audioStartSec: number;
+  rfTime: Float64Array;
+  rfMessage: Float64Array;
+  rfCarrier: Float64Array;
+  amAmplitudeControl: Float64Array;
+  amUpperEnvelope: Float64Array;
+  amLowerEnvelope: Float64Array;
+  amModulated: Float64Array;
+  amReceived: Float64Array;
+  amEnvelope: Float64Array;
+  amRecoveredRf: Float64Array;
+  fmInstantaneousFreqHz: Float64Array;
+  fmModulated: Float64Array;
+  fmReceived: Float64Array;
+  fmDiscriminator: Float64Array;
+  fmRecoveredRf: Float64Array;
+  amRfSpectrum: SpectrumData;
+  fmRfSpectrum: SpectrumData;
+}
+
+export interface VoiceTransmissionResult {
+  audioFsHz: number;
+  rfFsHz: number;
+  rfCarrierHz: number;
+  bandwidthLimitHz: number;
+  durationSec: number;
+  // Full-clip audio-rate signals (24 kHz)
+  conditionedMessage: Float64Array;
+  amRecoveredAudio: Float64Array;
+  fmRecoveredAudio: Float64Array;
+  // Safe Web Audio playback buffers
+  originalPlayback: VoicePlaybackBuffer;
+  amPlayback: VoicePlaybackBuffer;
+  fmPlayback: VoicePlaybackBuffer;
+  // Audio-rate spectra (0 .. 12 kHz)
+  originalSpectrum: SpectrumData;
+  amRecoveredSpectrum: SpectrumData;
+  fmRecoveredSpectrum: SpectrumData;
+  // Full-clip channel & recovery metrics
+  amChannelSnrDb: number;
+  fmChannelSnrDb: number;
+  amMetrics: RecoveryMetrics;
+  fmMetrics: RecoveryMetrics;
+  fmTheoreticalThresholdDb: number;
+  fmTheoreticalReferenceState: FMThresholdReferenceState;
+  // High-resolution RF inspection window around loudest active speech segment
+  inspection: VoiceInspectionSlice;
 }

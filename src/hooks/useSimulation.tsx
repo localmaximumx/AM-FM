@@ -52,6 +52,9 @@ export interface PlaybackController {
 interface SimulationContextValue {
   activeModule: ModuleId;
   setActiveModule: (id: ModuleId) => void;
+  labFocusTarget: 'verification' | null;
+  openLabVerification: () => void;
+  clearLabFocusTarget: () => void;
   sidebarCollapsed: boolean;
   setSidebarCollapsed: (collapsed: boolean) => void;
   theme: 'dark' | 'light';
@@ -104,6 +107,7 @@ const PLAYBACK_CYCLE_DURATION_MS = 6000;
 
 export function SimulationProvider({ children }: { children: React.ReactNode }) {
   const [activeModule, setActiveModule] = useState<ModuleId>('simulation-lab');
+  const [labFocusTarget, setLabFocusTarget] = useState<'verification' | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [config, setConfig] = useState<SimulationConfig>(DEFAULT_SIMULATION_CONFIG);
@@ -164,6 +168,15 @@ export function SimulationProvider({ children }: { children: React.ReactNode }) 
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  const openLabVerification = useCallback(() => {
+    setActiveModule('simulation-lab');
+    setLabFocusTarget('verification');
+  }, []);
+
+  const clearLabFocusTarget = useCallback(() => {
+    setLabFocusTarget(null);
   }, []);
 
   // Single coordinated requestAnimationFrame playback loop shared by all Canvas oscilloscopes
@@ -364,6 +377,9 @@ export function SimulationProvider({ children }: { children: React.ReactNode }) 
   const value: SimulationContextValue = {
     activeModule,
     setActiveModule,
+    labFocusTarget,
+    openLabVerification,
+    clearLabFocusTarget,
     sidebarCollapsed,
     setSidebarCollapsed,
     theme,

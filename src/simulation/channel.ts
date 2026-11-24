@@ -80,11 +80,17 @@ function applyChannelToPath(
   };
 }
 
+export interface ChannelBlockOverrides {
+  amFixedNoisePowerW?: number;
+  fmFixedNoisePowerW?: number;
+}
+
 export function simulateChannel(
   amTransmitted: Float64Array,
   fmTransmitted: Float64Array,
   fsHz: number,
-  channelParams: ChannelParams
+  channelParams: ChannelParams,
+  overrides?: ChannelBlockOverrides
 ): ChannelSimulationOutput {
   const N = amTransmitted.length;
   const linearGain = Math.pow(10, channelParams.attenuationDb / 20);
@@ -104,13 +110,22 @@ export function simulateChannel(
       ? referencePowerW / Math.max(1e-12, snrLinear)
       : null;
 
+  const amOverrideNoiseW =
+    overrides?.amFixedNoisePowerW !== undefined
+      ? overrides.amFixedNoisePowerW
+      : sharedFixedNoisePowerW;
+  const fmOverrideNoiseW =
+    overrides?.fmFixedNoisePowerW !== undefined
+      ? overrides.fmFixedNoisePowerW
+      : sharedFixedNoisePowerW;
+
   const amPath = applyChannelToPath(
     amTransmitted,
     linearGain,
     channelParams.awgnEnabled,
     channelParams.snrDb,
-    noiseModel,
-    sharedFixedNoisePowerW,
+    overrides?.amFixedNoisePowerW !== undefined ? 'weak-signal' : noiseModel,
+    amOverrideNoiseW,
     unitGaussian
   );
 
@@ -119,8 +134,8 @@ export function simulateChannel(
     linearGain,
     channelParams.awgnEnabled,
     channelParams.snrDb,
-    noiseModel,
-    sharedFixedNoisePowerW,
+    overrides?.fmFixedNoisePowerW !== undefined ? 'weak-signal' : noiseModel,
+    fmOverrideNoiseW,
     unitGaussian
   );
 
