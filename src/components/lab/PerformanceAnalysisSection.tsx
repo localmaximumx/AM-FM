@@ -431,30 +431,39 @@ export function PerformanceAnalysisSection() {
 
             {/* SUBSECTION 2: Hand Calculation Verification */}
             <div className="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#0F172A]/60 overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setVerificationOpen((v) => !v)}
-                aria-expanded={verificationOpen}
-                className="w-full flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-[#131B2E]/60 transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-2 min-w-0">
+              <div className="w-full flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-slate-50 dark:hover:bg-[#131B2E]/60 transition-colors">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
                   <Calculator className="h-4 w-4 text-blue-500 shrink-0" />
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <h3 className="text-[13.5px] font-semibold text-slate-900 dark:text-slate-100">
+                      <button
+                        type="button"
+                        onClick={() => setVerificationOpen((v) => !v)}
+                        aria-expanded={verificationOpen}
+                        className="text-left text-[13.5px] font-semibold text-slate-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
+                      >
                         2. Hand Calculation Verification
-                      </h3>
+                      </button>
                       <HelpTooltip
                         title="Independent Hand Verification"
                         description="Verifies two live simulator outputs directly against closed-form analytical equations: AM modulation index from measured envelope peaks and FM modulation index / Carson bandwidth from message frequency and peak deviation."
                       />
                     </div>
-                    <p className="text-[11.5px] text-slate-500 dark:text-slate-400">
+                    <button
+                      type="button"
+                      onClick={() => setVerificationOpen((v) => !v)}
+                      className="text-left text-[11.5px] text-slate-500 dark:text-slate-400 block cursor-pointer"
+                    >
                       Two live analytical checks comparing hand-calculated equations against actual simulator outputs
-                    </p>
+                    </button>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0 text-xs font-medium text-slate-600 dark:text-slate-300">
+                <button
+                  type="button"
+                  onClick={() => setVerificationOpen((v) => !v)}
+                  aria-expanded={verificationOpen}
+                  className="flex items-center gap-2 shrink-0 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer"
+                >
                   {amCheckStatus === 'Verified' && fmCheckStatus === 'Verified' ? (
                     <span className="hidden sm:inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold">
                       <CheckCircle2 className="h-3.5 w-3.5" />
@@ -472,8 +481,8 @@ export function PerformanceAnalysisSection() {
                   ) : (
                     <ChevronDown className="h-4 w-4 text-slate-400" />
                   )}
-                </div>
-              </button>
+                </button>
+              </div>
 
               {verificationOpen && (
                 <div className="border-t border-slate-200 dark:border-[#1E293B] p-4 grid grid-cols-1 xl:grid-cols-2 gap-4">

@@ -1,12 +1,14 @@
 import React from 'react';
-import { HelpCircle, Menu, Moon, Sun } from 'lucide-react';
+import { HelpCircle, Menu, Moon, Radio, Sun } from 'lucide-react';
+import { FEATURE_FLAGS } from '../../config/features';
 import { useSimulation } from '../../hooks/useSimulation';
 import { StatusBadge } from '../common/UIPrimitives';
-import { NAV_ITEMS } from './Sidebar';
+import { ALL_NAV_ITEMS, NAV_ITEMS } from './Sidebar';
 
 export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
   const {
     activeModule,
+    setActiveModule,
     theme,
     toggleTheme,
     simulation,
@@ -15,20 +17,32 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
     setHelpModalOpen,
   } = useSimulation();
 
-  const currentNav = NAV_ITEMS.find((n) => n.id === activeModule) ?? NAV_ITEMS[0];
+  const currentNav = ALL_NAV_ITEMS.find((n) => n.id === activeModule) ?? ALL_NAV_ITEMS[0];
   const isValid = simulation.generated.validation.valid;
+  const sidebarVisible = FEATURE_FLAGS.showSidebar && NAV_ITEMS.length > 1;
 
   return (
     <header className="flex items-center justify-between gap-2 sm:gap-4 border-b border-slate-200 dark:border-[#1B2436] bg-white/85 dark:bg-[#0B111E]/90 backdrop-blur-sm px-3 sm:px-6 py-2.5 sm:py-3.5 sticky top-0 z-30">
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <button
-          type="button"
-          onClick={onOpenMobileMenu}
-          className="lg:hidden inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-[#243044] h-9 w-9 shrink-0 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#161F33] cursor-pointer"
-          aria-label="Open navigation menu"
-        >
-          <Menu className="h-4 w-4" />
-        </button>
+        {sidebarVisible ? (
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            className="lg:hidden inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-[#243044] h-9 w-9 shrink-0 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#161F33] cursor-pointer"
+            aria-label="Open navigation menu"
+          >
+            <Menu className="h-4 w-4" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setActiveModule('simulation-lab')}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#3B82F6] text-white shadow-sm hover:bg-[#2563EB] transition-colors cursor-pointer"
+            aria-label="AM/FM LAB Simulation Lab"
+          >
+            <Radio className="h-5 w-5" />
+          </button>
+        )}
         <div className="min-w-0">
           <div className="hidden sm:block text-[11px] font-mono text-slate-500 dark:text-slate-500 truncate">
             {currentNav.breadcrumb}

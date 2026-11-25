@@ -15,7 +15,7 @@ export type SimulationLifecycleState = 'idle' | 'running' | 'paused';
 export type ChannelNoiseModel = 'equal-snr' | 'weak-signal';
 export type ActiveLabTechnology = 'am' | 'fm';
 export type MessageSourceMode = 'synthetic' | 'voice';
-export type ModulationProcessStep = 1 | 2 | 3 | 4;
+export type ModulationProcessStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 export type WaveformType = 'sine' | 'square' | 'triangle' | 'sawtooth';
 export type AMMode = 'dsb-lc' | 'dsb-sc';

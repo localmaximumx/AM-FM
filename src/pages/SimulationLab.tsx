@@ -812,17 +812,17 @@ export function SimulationLab() {
 
           {/* 4. Collapsible Advanced Receiver Settings (Initially Collapsed) */}
           <PanelCard className="p-3.5 sm:p-4 min-w-0">
-            <button
-              type="button"
-              onClick={() => setShowAdvancedReceiver((v) => !v)}
-              aria-expanded={showAdvancedReceiver}
-              className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
-            >
-              <div className="min-w-0">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => setShowAdvancedReceiver((v) => !v)}
+                    aria-expanded={showAdvancedReceiver}
+                    className="text-left text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
+                  >
                     Advanced Receiver Settings
-                  </h2>
+                  </button>
                   <HelpTooltip
                     title={isAM ? 'AM Receiver Controls' : 'FM Receiver Controls'}
                     description={
@@ -832,18 +832,30 @@ export function SimulationLab() {
                     }
                   />
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <button
+                  type="button"
+                  onClick={() => setShowAdvancedReceiver((v) => !v)}
+                  className="text-left text-xs text-slate-500 dark:text-slate-400 mt-0.5 block w-full cursor-pointer"
+                >
                   {isAM
                     ? 'RC time constant, rectifier & DSB-SC mode'
                     : 'Discriminator slope & amplitude limiter'}
-                </p>
+                </button>
               </div>
-              {showAdvancedReceiver ? (
-                <ChevronUp className="h-4 w-4 text-slate-400 shrink-0" />
-              ) : (
-                <ChevronDown className="h-4 w-4 text-slate-400 shrink-0" />
-              )}
-            </button>
+              <button
+                type="button"
+                onClick={() => setShowAdvancedReceiver((v) => !v)}
+                aria-expanded={showAdvancedReceiver}
+                aria-label="Toggle Advanced Receiver Settings"
+                className="p-1 -m-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 shrink-0 cursor-pointer"
+              >
+                {showAdvancedReceiver ? (
+                  <ChevronUp className="h-4 w-4" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" />
+                )}
+              </button>
+            </div>
 
             {showAdvancedReceiver && (
               <div className="mt-3.5 pt-3.5 border-t border-slate-100 dark:border-[#1E293B] space-y-3.5">

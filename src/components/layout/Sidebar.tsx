@@ -8,6 +8,7 @@ import {
   RadioTower,
   X,
 } from 'lucide-react';
+import { FEATURE_FLAGS } from '../../config/features';
 import { useSimulation } from '../../hooks/useSimulation';
 import { ModuleId } from '../../types/simulation';
 import { StatusBadge } from '../common/UIPrimitives';
@@ -20,7 +21,7 @@ export interface NavItemDef {
   icon: React.ComponentType<{ className?: string }>;
 }
 
-export const NAV_ITEMS: NavItemDef[] = [
+export const ALL_NAV_ITEMS: NavItemDef[] = [
   {
     id: 'simulation-lab',
     label: 'Simulation Lab',
@@ -43,6 +44,12 @@ export const NAV_ITEMS: NavItemDef[] = [
     icon: RadioTower,
   },
 ];
+
+export const NAV_ITEMS: NavItemDef[] = ALL_NAV_ITEMS.filter((item) => {
+  if (item.id === 'learning-guide') return FEATURE_FLAGS.showLearningGuide;
+  if (item.id === 'engineering-assessment') return FEATURE_FLAGS.showEngineeringAssessment;
+  return true;
+});
 
 export function Sidebar({
   mobileOpen,
@@ -240,12 +247,18 @@ export function Sidebar({
 export function MobileBottomNav() {
   const { activeModule, setActiveModule } = useSimulation();
 
+  if (NAV_ITEMS.length <= 1) return null;
+
   return (
     <nav
       aria-label="Primary mobile navigation"
       className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-[#1B2436] bg-white/95 dark:bg-[#0B111E]/95 backdrop-blur-md pb-safe"
     >
-      <div className="grid grid-cols-3 h-14">
+      <div
+        className={`grid h-14 ${
+          NAV_ITEMS.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
+        }`}
+      >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = activeModule === item.id;
